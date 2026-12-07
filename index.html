@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Batch Validation Workbench</title>
   <meta name="description" content="Fast client-side medical claims batch CSV validator with Summary, Deduction & Reporting, Deduction Notes, Double Act, and EDI Difference checks." />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <style>
 :root {
   --bg: #f6f8fb;
@@ -844,7 +845,7 @@ tbody tr.row-alert:hover {
 
     <main class="main">
       <input type="file" id="file-input" accept=".csv,text/csv" class="hidden" />
-      <input type="file" id="edi-input" accept=".csv,text/csv" class="hidden" />
+      <input type="file" id="edi-input" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" />
 
       <section id="dropzone-wrap" class="dropzone-wrap">
         <div id="dropzone" class="dropzone">
@@ -1558,38 +1559,55 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     return { rows, sets, error: null };
   }
 
-  function parseEdiCsv(csvText) {
-    const rawRows = parseCSV(csvText);
-    if (rawRows.length < 2) return { map: {}, total: 0, rowCount: 0, error: 'EDI CSV is empty.' };
+  function parseEdiRows(rawRows) {
+    const cleanRows = (rawRows || []).filter(r => Array.isArray(r) && r.some(cell => String(cell ?? '').trim() !== ''));
+    if (cleanRows.length < 2) return { map: {}, total: 0, rowCount: 0, error: 'EDI file is empty.' };
 
-    const headers = rawRows[0].map(h => String(h).trim().toLowerCase());
+    // Locate header row if there are leading title rows
+    let headerRowIdx = 0;
+    for (let i = 0; i < Math.min(cleanRows.length, 10); i++) {
+      const h = cleanRows[i].map(c => String(c ?? '').trim().toLowerCase());
+      if (h.some(x => x === 'claim_code' || x === 'claimcode' || x === 'claim code') ||
+          h.some(x => x === 'claim_amount' || x === 'claimed' || x === 'claimed_amount')) {
+        headerRowIdx = i;
+        break;
+      }
+    }
+
+    const headers = cleanRows[headerRowIdx].map(h => String(h ?? '').trim().toLowerCase());
     let codeIdx = headers.findIndex(h => h === 'claim_code' || h === 'claimcode' || h === 'claim code');
     let amountIdx = headers.findIndex(h => h === 'claim_amount' || h === 'claimed' || h === 'amount' || h === 'claimed_amount');
 
-    // Fallback to standard EDI csv columns B (1) and K (10)
+    // Fallback to standard EDI columns B (1) and K (10)
     if (codeIdx === -1) codeIdx = 1;
     if (amountIdx === -1) amountIdx = 10;
 
     const map = {};
     let total = 0;
     let count = 0;
-    for (let i = 1; i < rawRows.length; i++) {
-      const r = rawRows[i];
-      const code = String(r[codeIdx] || '').trim();
+    for (let i = headerRowIdx + 1; i < cleanRows.length; i++) {
+      const r = cleanRows[i];
+      const code = String(r[codeIdx] ?? '').trim();
+      if (!code) continue;
+      const lowerCode = code.toLowerCase();
+      if (lowerCode === 'claim_code' || lowerCode === 'claimcode' || lowerCode === 'claim code') continue;
       const amt = num(r[amountIdx]);
-      if (code) {
-        map[code] = (map[code] || 0) + amt;
-        total += amt;
-        count++;
-      }
+      map[code] = (map[code] || 0) + amt;
+      total += amt;
+      count++;
     }
     return { map, total, rowCount: count, error: null };
+  }
+
+  function parseEdiCsv(csvText) {
+    return parseEdiRows(parseCSV(csvText));
   }
 
   global.ValidationEngine = {
     parseCSV,
     validateBatch,
     parseEdiCsv,
+    parseEdiRows,
   };
 })(window);
 
@@ -1756,9 +1774,31 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
 
   function handleEdiFile(file) {
     if (!file) return;
+    const isExcel = /\.(xlsx|xls)$/i.test(file.name);
     const reader = new FileReader();
     reader.onload = (e) => {
-      const res = window.ValidationEngine.parseEdiCsv(decodeCsvBuffer(e.target.result));
+      let res;
+      if (isExcel) {
+        if (typeof XLSX === 'undefined') {
+          showToast('Excel parser is still loading, please try again in a second.');
+          return;
+        }
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const firstSheet = wb.SheetNames[0];
+          if (!firstSheet) {
+            showToast('Excel workbook has no sheets.');
+            return;
+          }
+          const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { header: 1, defval: '' });
+          res = window.ValidationEngine.parseEdiRows(rawRows);
+        } catch (err) {
+          showToast(`Failed to read Excel file: ${err.message || err}`);
+          return;
+        }
+      } else {
+        res = window.ValidationEngine.parseEdiCsv(decodeCsvBuffer(e.target.result));
+      }
       if (res.error) {
         showToast(res.error);
         return;
@@ -1771,7 +1811,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
         rowCount: res.rowCount,
       };
       renderAll();
-      showToast(`Loaded EDI CSV: ${file.name} (${fmtInt(res.rowCount)} rows)`);
+      showToast(`Loaded EDI file: ${file.name} (${fmtInt(res.rowCount)} rows)`);
     };
     reader.readAsArrayBuffer(file);
   }
@@ -2343,8 +2383,8 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       <div class="panel">
         <div class="edi-banner ${state.edi.loaded ? 'loaded' : ''}" id="edi-drop-banner">
           <div>
-            <strong>${state.edi.loaded ? `EDI CSV Loaded: ${esc(state.edi.fileName)} (${fmtInt(state.edi.rowCount)} rows)` : 'EDI CSV Needed for Difference Check'}</strong>
-            <div class="brand-sub">${state.edi.loaded ? 'You can upload a new EDI CSV anytime to replace it.' : 'Click "Give EDI CSV" or drag & drop your EDI CSV file here to compare Claimed by EDI vs Gross by Processor.'}</div>
+            <strong>${state.edi.loaded ? `EDI File Loaded: ${esc(state.edi.fileName)} (${fmtInt(state.edi.rowCount)} rows)` : 'EDI CSV / XLSX Needed for Difference Check'}</strong>
+            <div class="brand-sub">${state.edi.loaded ? 'You can upload a new EDI CSV or XLSX anytime to replace it.' : 'Click "Give EDI CSV / XLSX" or drag & drop your EDI (.csv / .xlsx) file here to compare Claimed by EDI vs Gross by Processor.'}</div>
           </div>
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
             <div class="edi-totals">
@@ -2353,7 +2393,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               <span>Difference: <strong style="color:${Math.abs(totalDiff) > 0.01 ? 'var(--danger)' : 'var(--success)'}">${state.edi.loaded ? fmtNum(totalDiff) : '—'}</strong></span>
             </div>
             <button type="button" class="btn btn-primary" id="give-edi-btn">
-              ${state.edi.loaded ? 'Replace EDI CSV' : 'Give EDI CSV'}
+              ${state.edi.loaded ? 'Replace EDI File' : 'Give EDI CSV / XLSX'}
             </button>
           </div>
         </div>
