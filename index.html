@@ -1295,7 +1295,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       // CM: Providers memo vs deduction
       if (
         r.providerId !== '2771' &&
-        r.providerMemo !== 'As Per Contract Price List' &&
+        !/^\s*as\s+per\s+contract\s+price\s+list\s*$/i.test(r.providerMemo) &&
         !hasText(r.providerMemo, 'directly') &&
         ((r.providerMemo !== '' && r.deductionPerAct === 0) || (r.providerCode !== '' && r.providerMemo !== '' && r.approved > 0))
       ) {
