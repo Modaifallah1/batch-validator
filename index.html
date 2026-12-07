@@ -1133,18 +1133,45 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       return { rows: [], error: 'CSV has no data rows.' };
     }
 
-    const headers = rawRows[0];
+    // Locate the real header row (handles leading title/blank rows)
+    let headerRowIdx = 0;
+    const headerMarkers = new Set(['batch id', 'batchid', 'claim code', 'claimcode', 'provider eng name', 'batch type name']);
+    for (let i = 0; i < Math.min(rawRows.length, 15); i++) {
+      const normalized = rawRows[i].map(c => String(c ?? '').trim().toLowerCase());
+      const matches = normalized.filter(c => headerMarkers.has(c)).length;
+      if (matches >= 2) {
+        headerRowIdx = i;
+        break;
+      }
+    }
+
+    const headers = rawRows[headerRowIdx];
     const headerIndex = {};
     headers.forEach((h, idx) => {
       headerIndex[String(h).trim().toLowerCase()] = idx;
     });
 
     const sets = buildSets(lookup);
-    const rows = rawRows.slice(1).map((r, i) => {
-      const row = mapRow(r, headerIndex);
-      row._rowIndex = i + 1;
-      return row;
-    });
+    const rows = rawRows.slice(headerRowIdx + 1)
+      .map((r, i) => {
+        const row = mapRow(r, headerIndex);
+        row._rowIndex = i + 1;
+        return row;
+      })
+      .filter(row => {
+        const b = row.batchId.toLowerCase();
+        const p = row.providerName.toLowerCase();
+        const c = row.claimCode.toLowerCase();
+        // Skip repeated header rows
+        if (b === 'batch id' || b === 'batchid' || p === 'provider eng name' || c === 'claim code' || c === 'claimcode') {
+          return false;
+        }
+        // Skip empty / trailing summary rows
+        if (!row.batchId && !row.claimCode && !row.actName) {
+          return false;
+        }
+        return true;
+      });
 
     // Precompute SUMIF(ClaimCode, ProviderDueNd) for CG (IP Approval limit bug)
     const sumProviderDueNdByClaim = {};
