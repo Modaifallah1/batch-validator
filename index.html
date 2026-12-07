@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batch Validation Workbench</title>
+  <meta name="description" content="Fast client-side medical claims batch CSV validator with Summary, Deduction & Reporting, Deduction Notes, Double Act, and EDI Difference checks." />
+  <style>
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --primary: #0f4c81;
+  --primary-hover: #0a365c;
+  --primary-soft: #e0f2fe;
+  --primary-text: #0369a1;
+  --success: #047857;
+  --success-soft: #d1fae5;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.file-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.file-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--surface-alt);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+/* Main Container */
+.main {
+  flex: 1;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+
+/* Dropzone */
+.dropzone-wrap {
+  max-width: 720px;
+  margin: 48px auto;
+}
+
+.dropzone {
+  background: var(--surface);
+  border: 2px dashed var(--border-strong);
+  border-radius: 14px;
+  padding: 48px 32px;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.dropzone.dragover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: var(--shadow-md);
+}
+
+.dropzone-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+}
+
+.dropzone h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dropzone p {
+  margin: 0 0 18px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.dropzone-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dropzone-hints {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  text-align: left;
+}
+
+.hint-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.hint-card strong {
+  display: block;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+/* Status & Provider Banner */
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.status-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.badge-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge-info {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+.badge-neutral {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+
+.provider-note {
+  font-size: 12.5px;
+  color: var(--warning);
+  background: var(--warning-soft);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  direction: auto;
+}
+
+/* KPI Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-subtle);
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.kpi-sub {
+  font-size: 11.5px;
+  color: var(--text-subtle);
+  margin-top: 2px;
+}
+
+/* Tabs */
+.tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tab-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+}
+
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-btn.active .tab-count {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+.input, .select {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.input:focus, .select:focus {
+  outline: 2px solid var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.search-input {
+  min-width: 220px;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Panel & Table */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+thead th.num, tbody td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tbody tr:hover {
+  background: #f8fafc;
+}
+
+tbody tr.row-alert {
+  background: #fffbeb;
+}
+
+tbody tr.row-alert:hover {
+  background: #fef3c7;
+}
+
+/* Click-to-copy Claim Code */
+.claim-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--primary);
+  cursor: pointer;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+
+.claim-copy:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.claim-copy.copied {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.flag-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--danger-soft);
+  color: var(--danger);
+  margin: 1px 3px 1px 0;
+}
+
+.flag-chip.warn {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.flag-chip.ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.memo-text {
+  max-width: 320px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  direction: auto;
+  font-size: 12.5px;
+}
+
+.editable-num {
+  width: 100px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  text-align: right;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+}
+
+/* EDI Upload Banner inside Difference tab */
+.edi-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--primary-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.edi-banner.loaded {
+  background: #ecfdf5;
+}
+
+.edi-totals {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.edi-totals strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-subtle);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 960px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dropzone-hints {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar, .main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">BV</div>
+        <div>
+          <h1>Batch Validation Workbench</h1>
+          <div class="brand-sub">Client-side CSV validation — instant, private, zero upload wait</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="file-pill" class="file-pill hidden">
+          <span class="dot"></span>
+          <span id="file-name-label"></span>
+        </div>
+        <button type="button" id="new-batch-btn" class="btn hidden">Upload Another CSV</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <input type="file" id="file-input" accept=".csv,text/csv" class="hidden" />
+      <input type="file" id="edi-input" accept=".csv,text/csv" class="hidden" />
+
+      <section id="dropzone-wrap" class="dropzone-wrap">
+        <div id="dropzone" class="dropzone">
+          <div class="dropzone-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <h2>Drop your Batch CSV here</h2>
+          <p>Processes instantly in your browser using all validation rules, TOB, ICD, Gender/Age, Cut-Off, and Special Provider tables.</p>
+          <div class="dropzone-actions">
+            <button type="button" id="browse-btn" class="btn btn-primary">Choose CSV File</button>
+            <button type="button" id="load-sample-btn" class="btn">Load Sample (212751v.csv)</button>
+          </div>
+        </div>
+
+        <div class="dropzone-hints">
+          <div class="hint-card">
+            <strong>100% Browser-Based</strong>
+            No server needed — host on GitHub Pages, Netlify, Vercel, or Cloudflare Pages.
+          </div>
+          <div class="hint-card">
+            <strong>Click-to-Copy Claim Codes</strong>
+            Click any Claim Code badge in any tab to copy it straight to your clipboard.
+          </div>
+          <div class="hint-card">
+            <strong>Keyboard Shortcuts</strong>
+            Press <code>/</code> to search anywhere, or <code>1</code>–<code>5</code> to switch tabs fast.
+          </div>
+        </div>
+      </section>
+
+      <section id="workspace" class="hidden">
+        <div id="status-bar" class="status-bar"></div>
+        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="tabs-bar">
+          <div id="tabs" class="tabs"></div>
+        </div>
+        <div id="filter-bar" class="filter-bar"></div>
+        <div id="tab-content"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+window.LOOKUP_DATA = {"tob": {"dentalConClients": ["357", "173", "446", "464", "444", "468", "391", "254", "426", "280", "470", "429", "351", "232", "349", "431", "453", "205", "211", "492", "463", "410", "438", "310", "430", "324", "459", "332", "416", "452", "496", "314", "477", "369", "415", "427", "256", "402", "140", "413", "465", "497", "407", "368", "458", "445", "295", "204", "404", "424"], "optVatClients": ["357", "403", "464", "446", "444", "468", "391", "251", "426", "280", "470", "267", "429", "351", "349", "431", "453", "205", "211", "385", "463", "410", "438", "310", "430", "324", "459", "303", "332", "416", "447", "452", "290", "495", "496", "314", "477", "369", "415", "427", "256", "402", "140", "423", "465", "497", "407", "368", "458", "445", "295", "204", "424"], "crCiClients": ["456", "233", "357", "403", "384", "457", "464", "446", "444", "468", "472", "251", "448", "470", "267", "429", "351", "362", "453", "455", "372", "478", "471", "463", "430", "324", "459", "447", "416", "452", "467", "433", "473", "402", "256", "423", "366", "465", "407", "234", "458", "377"], "labRadExceptErClients": ["434", "457", "464", "375", "472", "251", "429", "351", "419", "372", "310", "412", "447", "393", "433", "407", "234", "458", "445", "233", "426", "280", "470", "242", "238", "431", "333", "385", "409", "410", "332", "432", "368", "305", "377", "404", "456", "384", "394", "275", "349", "330", "205", "331", "463", "452", "290", "405", "402", "423", "466", "424", "428", "408", "446", "444", "468", "265", "448", "267", "399", "453", "253", "301", "455", "478", "471", "438", "416", "308", "338", "467", "427", "256", "465", "366", "323", "145", "295", "204"]}, "activePolicies": ["434", "457", "375", "359", "251", "340", "429", "351", "392", "419", "372", "310", "412", "447", "158", "393", "364", "433", "140", "407", "234", "458", "445", "355", "233", "391", "426", "280", "242", "238", "232", "431", "211", "260", "385", "409", "410", "322", "332", "432", "306", "315", "368", "356", "305", "377", "404", "456", "357", "384", "173", "394", "254", "275", "349", "362", "330", "205", "390", "331", "311", "430", "459", "452", "290", "405", "402", "423", "413", "341", "261", "424", "428", "403", "408", "446", "444", "265", "448", "267", "399", "453", "253", "301", "455", "335", "438", "127", "324", "303", "416", "308", "338", "314", "369", "415", "427", "256", "366", "422", "323", "145", "295", "204"], "specialProviders": {"pendingReportNames": ["Kafr El Sheikh  military hospital (M.H )", "Kasr Eleiny New educational hospital", "Dar El Fouad Hospital - 6-October", "As-Salam International Hospital - Egypt", "Nozha International Hospital (NIH)", "Zahraa Hospital - Fayoum", "Agouza military hospital (M.H )", "Maadi Armed Forces Medical", "Al Nada Hospital - Fayoum", "Al Soliman hospital", "Cleopatra Hospital", "Asl Salam Specialized Hospital - Fayoum", "Waddi El-Nile Hospital", "Moustafa Kamel Military Hospital", "Makka Hospital - Fayoum", "Menia military hospital (M.H )", "Damitta Military hospital (M.H )", "Dar El Fouad - Nasr City Hospital", "Mabaret Alasafra Hospital ( west) -Alexandria", "Al Helmya Military Hospital (M.H)", "Tanta Military Hospital (M.H)", "Military Production Hospital", "Mokattam Specialized Hospital-Cairo", "New El Hayat Hospital", "Sharqeya Military hospital", "Aswan military hospital (M.H )", "Mansoura Military Hospital", "#N/A", "Al Mashfa psychiatric hospital", "Saudi German hospital- Cairo", "International Medical Center - 10th of Ramadan", "Al Galaa Military hospital", "Sohag Military hospital", "Gezera International Hospital EL-SALLAB", "Port Said military hospital (M.H )", "General Air Hospital", "Suez military hospital (M.H )", "Air Force Specialized Hospital", "Hurghada military hospital (M.H )"], "noDeductionIds": ["107060", "107045", "1867", "1855", "3362", "1784", "107479", "107450", "104293", "107050", "4749", "107372", "106837", "107524", "1861", "107293", "107119", "3545", "1862", "107042", "105964", "103255", "107212", "107054", "107294", "1756", "107044", "104291", "107065", "107055", "104308", "107096", "107530", "107205", "107118", "1775", "107052", "107423", "2771", "104299", "107082", "107219", "107476", "107058", "3428", "3597", "1778", "107169", "107215", "3828", "107418", "107451", "107477", "1780", "1779", "107417", "107449", "1854", "1866", "107216", "105526", "107048", "107056", "2886", "106772", "1782", "1870", "107213", "107453", "1851", "107057", "1774", "107217", "3072", "107083", "1872", "107235", "1868", "107049", "107480", "103748", "107120", "107419", "104263", "107053", "1857", "107211", "104338", "1863", "107422", "106864", "1869", "107124", "107063", "107255", "105189", "107421", "107047", "1776", "1853", "107237", "107416", "104909", "103763", "4613", "107478", "107046", "106625", "3376", "107250", "1777", "105135", "1848", "107034", "107253", "107041", "107420", "1864", "107043", "104709", "1858", "107236", "107452", "107097", "3899", "104710", "1856", "105377", "1860", "1781", "107051", "107062", "1783", "107202", "107059", "104292", "1873", "1871", "107214", "105389", "106761", "3998", "106681", "107167", "1865", "104245", "107254", "3226", "4553", "104262", "107252", "107454", "1859"], "noCutoffIds": ["107060", "107045", "1867", "1855", "3362", "1784", "107479", "107450", "104293", "107050", "4749", "107372", "106837", "107524", "104017", "1861", "107293", "107119", "3545", "1862", "107042", "105964", "103255", "107212", "107054", "107294", "1756", "107044", "104291", "107065", "107055", "104308", "107096", "107530", "107205", "107118", "1775", "107052", "107423", "2771", "104299", "107082", "107219", "107476", "107058", "3428", "3597", "2326", "1778", "107169", "107215", "3828", "107418", "107451", "107477", "1780", "1779", "107417", "107449", "1854", "1866", "107216", "105526", "107048", "107056", "2886", "106772", "1782", "1870", "107213", "107453", "1851", "107057", "1774", "107217", "3072", "107083", "1872", "107235", "1868", "107049", "107480", "103748", "107120", "107419", "104263", "107053", "1857", "107211", "104338", "1863", "107422", "106864", "1869", "3351", "107124", "107063", "107255", "105189", "107421", "107047", "1776", "1853", "107237", "107416", "104909", "103763", "4613", "107478", "104266", "107046", "106625", "3376", "107250", "1777", "103364", "105135", "1848", "107034", "107253", "107041", "107420", "1864", "107043", "104709", "1858", "107236", "107452", "107097", "3899", "104503", "104710", "1856", "105377", "1860", "1781", "107051", "107062", "1783", "107202", "107059", "104292", "1873", "1871", "107214", "105389", "106761", "103352", "3998", "106681", "1865", "104245", "107167", "107254", "3226", "4553", "104262", "107252", "107454", "1859"], "labRadWithApproval": ["Lab-PRX", "Rad-PRX", "2886", "Lab-Cr", "Rad-Ci", "103478", "2574", "Rad-Cr", "Rad-Srv", "Lab-Ci", "Lab-Srv", "104812", "105137"], "providerComments": {"Nasaem Medical Services Company (Nasaem Specialized Hospital)": "لا يتم تقديم خدمه التحاليل فى العيادات الخارجيه", "sharm elsheikh international hospital (MOH)": "Waive diagnosis , claim form , req , cutoff", "elders rehabilitation center (MOH)": "Waive diagnosis , claim form , req , cutoff", "Luxor International hospital (MOH)": "Waive diagnosis , claim form , req , cutoff", "one Day Surgery Hospital -Ashmoun (MOH)": "Waive diagnosis , claim form , req , cutoff", "Cardiology & GIT Center - Sohag (MOH)": "Waive diagnosis , claim form , req , cutoff", "Dar El Fouad Hospital - 6-October": "Pending report", "Misr International Hospital": "pending report", "Gezera International Hospital EL-SALLAB": "pending report", "Cairo Medical Centre": "لا يتم تقديم خدمات الاسنان فى المستشفي", "Al Helmya Military Hospital (M.H)": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "Zahraa Hospital - Fayoum": "pending report", "Abou Simbel International Hospital (MOH)": "Waive diagnosis , claim form , req , cutoff", "Dar El Fouad - Nasr City Hospital": "Pending report", "El Rayee El Saleh Hospital - Cairo": "لا يتم تقديم التحاليل والاشعه الا بموافقه او ف حاله الطوارئ", "Al Galaa Military hospital": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "Air Force Specialized Hospital": "Pending report", "As-Salam International Hospital - Egypt": "1-pending report . 2-10%on medication", "Al Soliman hospital": "Pending report", "One Day Surgery Hospital - Samalout (MOH)": "Waive diagnosis , claim form , req , cutoff", "menia oncology center (MOH)": "Waive diagnosis , claim form , req , cutoff", "Waddi El-Nile Hospital": "Pending report", "Al Aqsa Hospital": "يتم تقديم خدمات الاسنان من خلال الموافقات السعريه", "Queens Royal Hospital (Queens Medical for medical services)": "لا يتم تقديم خدمات الاشعه والتحاليل الا بموافقه او في حاله الطوارئ", "Makka Hospital - Fayoum": "pending report", "Cleopatra Hospital": "1-pending report . 2-no deduction . 3-no dental service on hospital 4-all mcit service with approval . 5-no cut off .", "Agouza military hospital (M.H )": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "one Day Surgery Hospital - nasr city (MOH)": "Waive diagnosis , claim form , req , cutoff", "alzahraa hospital-Giza": "كشف الاسنان 40 جنيها", "Saudi German hospital- Cairo": "Pending report", "Tanta Military Hospital (M.H)": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "Gezera Hospital": "لا يتم تقديم خدمه التحاليل فى العيادات الخارجيه", "shark elmadina hospital (MOH)": "Waive diagnosis , claim form , req , cutoff", "Al Nada Hospital - Fayoum": "pending report", "one Day Surgery Hospital - elzawia elhamra (MOH)": "Waive diagnosis , claim form , req , cutoff", "Arab Contractors Medical Center": "لا يتم تقديم خدمات الاشعه والتحاليل الا في حاله الطوارئ او بموافقه مسبقه", "Sidi Beshr Royal hospital": "لا يتم تقديم خدمات الاشعه والتحاليل الا في حاله الطوارئ او بموافقه مسبقه", "Alsalam Hospital - Mohandessin": "لا يتم تقديم خدمات التحاليل والاشعه الا في حالات الطوارئ او وجود موافقه مسبقه", "Nile Badrawi Hospital": "لا يتم تقديم خدمات الاسنان داخل المستشفي", "Sheikh Zayed Specialized Hospital - Cairo (MOH)": "Waive diagnosis , claim form , req , cutoff", "Suez military hospital (M.H )": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "El Safa Hospital- Mohandsien": "لا يتم تقديم الاشعه والتحاليل الا في حالات الطوارئ او بموافقه مسبقه", "National Bank of Egypt Hospital - Cairo (MOH)": "Waive diagnosis , claim form , req , cutoff", "Al zeitoun specialized hospital (MOH)": "Waive diagnosis , claim form , req , cutoff", "Nasser institute hospital (MOH)": "Waive diagnosis , claim form , req , cutoff", "Aswan military hospital (M.H )": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "Agouza hospital ( islamic charity society) (MOH)": "Waive diagnosis , claim form , req , cutoff", "national center for allergy & chest (MOH)": "Waive diagnosis , claim form , req , cutoff", "Elkahera ELfatemia hospital (MOH)": "Waive diagnosis , claim form , req , cutoff", "one Day Surgery Hospital -basateen (MOH)": "Waive diagnosis , claim form , req , cutoff", "one Day Surgery Hospital - marg (MOH)": "Waive diagnosis , claim form , req , cutoff", "Port Said military hospital (M.H )": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "Hurghada military hospital (M.H )": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "aswan oncology center (MOH)": "Waive diagnosis , claim form , req , cutoff", "Bani Suef Military hospital": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "Elhelal hospital (MOH) (by transfering letter only)": "Waive diagnosis , claim form , req , cutoff", "kids specialized hospital, banha (MOH)": "Waive diagnosis , claim form , req , cutoff", "Damitta Military hospital (M.H )": "1-pending report . 2-no deduction(claim form , Req , diagnosis . 3-no cut off", "national center for ophthalmology (MOH)": "Waive diagnosis , claim form , req , cutoff", "Concord Specialized Hospital": "لا يتم اجراء الاشعه والتحاليل الا بموافقه مسبقه", "eye surgery & medicine center (MOH)": "Waive diagnosis , claim form , req , cutoff", "Kuwaiti Specialized Hospital": "لا يتم تقديم خدمات داخل المستشفي لشركتي تساهيل ومشروعي", "Mabaret Alasafra Hospital ( west) -Alexandria": "pending report"}}, "genderAge": {"icdGender": {"C60": "Male", "C61": "Male", "C62": "Male", "C63": "Male", "D29": "Male", "D40": "Male", "E29": "Male", "N40": "Male", "N41": "Male", "N42": "Male", "N43": "Male", "N44": "Male", "N45": "Male", "N46": "Male", "N47": "Male", "N48": "Male", "N49": "Male", "N50": "Male", "N51*": "Male", "Q53": "Male", "Q54": "Male", "Q55": "Male", "Q98": "Male", "R86": "Male", "I86 1": "Male", "P83 5": "Male", "A34": "Female", "A59": "Female", "C51": "Female", "C52": "Female", "C53": "Female", "C54": "Female", "C55": "Female", "C56": "Female", "C57": "Female", "C58": "Female", "D06": "Female", "D25": "Female", "D26": "Female", "D27": "Female", "D28": "Female", "D39": "Female", "E28": "Female", "N60": "Female", "N61": "Female", "N70": "Female", "N71": "Female", "N72": "Female", "N73": "Female", "N74*": "Female", "N75": "Female", "N76": "Female", "N77*": "Female", "N80": "Female", "N81": "Female", "N82": "Female", "N83": "Female", "N84": "Female", "N85": "Female", "N86": "Female", "N87": "Female", "N88": "Female", "N89": "Female", "N90": "Female", "N91": "Female", "N92": "Female", "N93": "Female", "N94": "Female", "N95": "Female", "N96": "Female", "N97": "Female", "N98": "Female", "O00": "Female", "O01": "Female", "O02": "Female", "O03": "Female", "O04": "Female", "O05": "Female", "O06": "Female", "O07": "Female", "O08": "Female", "O10": "Female", "O11": "Female", "O12": "Female", "O13": "Female", "O14": "Female", "O15": "Female", "O16": "Female", "O20": "Female", "O21": "Female", "O22": "Female", "O23": "Female", "O24": "Female", "O25": "Female", "O26": "Female", "O28": "Female", "O29": "Female", "O30": "Female", "O31": "Female", "O32": "Female", "O33": "Female", "O34": "Female", "O35": "Female", "O36": "Female", "O40": "Female", "O41": "Female", "O42": "Female", "O43": "Female", "O44": "Female", "O45": "Female", "O46": "Female", "O47": "Female", "O48": "Female", "O60": "Female", "O61": "Female", "O62": "Female", "O63": "Female", "O64": "Female", "O65": "Female", "O66": "Female", "O67": "Female", "O68": "Female", "O69": "Female", "O70": "Female", "O71": "Female", "O72": "Female", "O73": "Female", "O74": "Female", "O75": "Female", "O80": "Female", "O81": "Female", "O82": "Female", "O83": "Female", "O84": "Female", "O85": "Female", "O86": "Female", "O87": "Female", "O88": "Female", "O89": "Female", "O90": "Female", "O91": "Female", "O92": "Female", "O95": "Female", "O96": "Female", "O97": "Female", "O98": "Female", "O99": "Female", "Q50": "Female", "Q51": "Female", "Q52": "Female", "Q96": "Female", "Q97": "Female", "R87": "Female", "Z32": "Female", "Z33": "Female", "Z34": "Female", "Z35": "Female", "N60 2": "Female", "n83 9": "Female"}, "ageLt2": ["P02", "Q40", "P72", "G91", "P28", "P94", "Q13", "P10", "P04", "P77", "Q51", "P22", "P35", "P54", "P95", "P76", "P37", "L23", "P92", "P07", "Q00", "Q11", "P15", "P60", "P71", "P70", "Q21", "P57", "P52", "P23", "P80", "P39", "Q30", "Q25", "Q42", "Q50", "P50", "Q32", "Q18", "P11", "Q38", "Q07", "Q10", "Q05", "Q45", "P08", "Q20", "P38", "P90", "P59", "Q41", "P75", "P74", "Q34", "Q44", "Q31", "Q16", "P20", "Q27", "P78", "P01", "P00", "P03", "Q15", "P81", "Q04", "P61", "P56", "Q12", "Q22", "P53", "Q52", "G92", "P55", "P13", "P26", "P27", "Q02", "Q24", "P12", "Q14", "P91", "P96", "Q37", "P21", "Q03", "P51", "Q39", "Q43", "Q06", "P83", "Q23", "Q36", "P14", "P29", "P36", "Q33", "P93", "Q26", "P25", "Q01", "P24", "Q28", "P58", "L22", "Q17", "Q35"], "ageLt15": ["E42", "E41", "E32", "G80"], "ageGt12": ["I26.", "G22*.", "I85.", "K57.", "K61.", "K59.", "G24.", "K74.", "F65.", "F52.", "J80.", "O69.", "I15.", "I12.", "I20.", "I84.", "K85.", "I21.", "I11.", "I83.", "E30.", "G20.", "I25.", "K80.", "I86.", "K50.", "I23.", "K51.", "I22.", "K70.", "I70.", "K81.", "I88.", "K83.", "K86.", "M83.", "K58.", "K60.", "G21.", "G35.", "F66.", "I24.", "K87*.", "I13.", "K73.", "I10.", "I87.", "K82."], "ageGt40": ["H25."]}, "icdServices": {"chronic": ["Q87", "D67", "Q40", "I82", "M20", "M35", "F44", "M17", "E89", "G22*", "G37", "E29", "F91", "M14*", "Q51", "M47", "A81", "F73", "F04", "F70", "G55*", "G31", "D82", "M88", "I37", "Q11", "K75", "F03", "F89", "M05", "S14", "Q71", "G72", "M32", "Q53", "E28", "I51", "O10", "J45", "E11", "M19", "D56", "F18", "Q38", "D73", "H55", "Q67", "Z90", "M10", "H31", "G83", "Q76", "F88", "L94", "E22", "H04 12", "Q20", "M45", "F25", "E68", "T56", "N15", "N03", "Q41", "N16*", "I74", "L74", "N25", "H54", "F66", "N05", "E76", "Q44", "Q64", "Q92", "F19", "L90", "F33", "F50", "E88", "Q15", "E71", "I15", "G99*", "F34", "S68", "I52*", "Q22", "E77", "J68", "G11", "H46", "Q85", "Q14", "Z43", "I27", "I50", "E75", "S08", "Q62", "T86", "I70", "S88", "J66", "Q77", "I13", "F41", "Q75", "I25", "G57", "F24", "I45", "E21", "P29", "D68", "N80", "G32*", "M25 56", "I77", "F51", "D61", "E23", "J61", "F98", "I43", "Q35", "E05", "F69", "G91", "F52", "Q13", "M49*", "M06", "F95", "P35", "F28", "Q56", "F11", "G12", "F16", "I07", "F94", "G82", "E00", "J31", "M07*", "D66", "G94*", "M18", "G54", "J47", "F40", "D83", "I44", "J44", "N60", "Q30", "R26", "Q84", "Q25", "I34", "Q50", "Q83", "I08", "E73", "K90", "Q32", "I72", "D80", "D89", "Q10", "R32", "Z99", "Q79", "O11", "H47", "Q05", "G61", "Q45", "M34", "E80", "M46", "E72", "G13*", "G26*", "M91", "D86", "S28", "Q31", "G58", "F15", "F64", "N95", "G56", "H90", "M43", "E03", "N31", "F80", "D55", "Q12", "I73", "F98 0", "G95", "F82", "Q52", "F72", "F09", "Q68", "H35", "I12", "G35", "Q99", "F10", "R48", "Z94", "M23", "E16", "Q39", "G70", "H28*", "M40", "J84", "B20", "M48", "Q36", "T57", "F29", "Q98", "M87", "F71", "G25", "S98", "Z96", "A52", "D71", "E24", "H40", "F45", "J42", "L44", "J43", "I49", "E78", "F79", "Z91", "I71", "L40", "B24", "A71", "S78", "G80", "N04", "I11", "Q69", "M16", "F05", "F84", "M42", "K59", "N18", "E85", "D77*", "N14", "M15", "G62", "N26", "Q82", "B92", "Q65", "F12", "F01", "G73*", "F63", "N08*", "Q81", "Q18", "H36*", "K70", "F60", "Z73", "E13", "N40", "J62", "K51", "E14", "K77*", "Q61", "G20", "J70", "H27", "S24", "K71", "E31", "D58", "E26", "E04", "L20", "F07", "Z45", "H34", "M24", "B90", "E66", "Q78", "F65", "M92", "J60", "Q16", "Q27", "Q04", "E65", "S48", "M86", "M30", "D72", "K74", "S38", "F48", "F78", "D76", "H49", "I05", "I06", "Q24", "I78", "E83", "E27", "Q66", "M08", "Q70", "E25", "E70", "Q43", "J63", "Q23", "L75", "I10", "I26", "M90*", "Q73", "F43", "Q97", "Q26", "K72", "E79", "Z95", "D63*", "Q01", "N02", "I47", "H33", "F30", "I36", "D81", "F99", "I38", "G36", "Q90", "k76 0", "J32", "F39", "P04", "D70", "F31", "I69", "I79*", "M36*", "Q95", "M17 9", "Q00", "D69", "M41", "I42", "S58", "Q21", "R54", "J99*", "F21", "G63*", "H32*", "Q42", "M31", "B18", "D69 6", "J64", "F22", "F13", "E10", "Q07", "E84", "D57", "K50", "Q72", "K57", "F59", "J37", "H91", "F02*", "Q74", "J81", "G60", "E23 2", "E20", "N07", "J41", "Q34", "D84", "Q86", "M93", "J65", "Q60", "F54", "F20", "Q63", "F81", "N47", "L41", "Q55", "Z89", "E34", "E02", "J67", "M33", "A53", "Q89", "S34", "Q80", "F14", "D45", "F90", "A60", "G21", "N11", "R47", "M96", "Q02", "G90", "K73", "B91", "N97", "Q54", "Q93", "K55", "T82", "Q37", "M83", "I09", "Q03", "L42", "L71", "N41", "Z97", "F42", "M11", "Q06", "F00*", "F17", "I35", "E74", "Z93", "G71", "L45*", "Q96", "N06", "E35*", "G30", "M12", "Q33", "Q91", "F06", "G10", "L93", "M81", "F55", "G24", "G40", "F93", "Q28", "G23", "N18 5", "Q17", "H42*", "I48", "I39*"], "critical": ["C14", "I82", "C48", "C85", "Z49", "C00", "I66", "B21", "D02", "C79", "C67", "C02", "D44", "C43", "I24", "C03", "C39", "C12", "N18", "C60", "C52", "I22", "I61", "C66", "C44", "C21", "C72", "I63", "C15", "C80", "C26 0", "C69", "C57", "C84", "G81", "C07", "D06", "C56", "C65", "C73", "I23", "C46", "G46*", "C97", "C08", "C50", "D07", "C68", "C61", "C49", "C33", "D42", "C37", "C75", "I74", "C81", "C78", "C19", "C74", "D03", "D01", "C31", "C09", "C34", "C04", "C45", "C82", "C77", "D38", "D39", "C88", "I85", "C11", "C94", "C16", "I64", "C20", "I68*", "D37", "C32", "C96", "C62", "C10", "N17", "D05", "C22", "Z94", "D41", "C38", "C41", "I21", "C06", "C58", "C93", "I20", "C05", "C40", "C83", "G46", "D09", "T86", "C25", "C70", "C71", "D00", "J96", "C01", "C23", "C54", "C17", "C91", "I25", "C55", "C64", "D40", "C13", "I60", "K72", "C90", "C95", "I65", "I62", "D04", "C18", "C92", "C63", "D43", "I46", "C51", "C53", "C24", "C30", "C26", "C76", "C47"], "combined": ["Q87", "D67", "C14", "I82", "Q40", "M20", "M35", "F44", "C00", "M17", "D02", "E89", "G22*", "C67", "C02", "E29", "F91", "G37", "M14*", "Q51", "M47", "A81", "F73", "C43", "F04", "C03", "F70", "G55*", "G31", "D82", "M88", "C52", "I22", "I37", "Q11", "K75", "F03", "C44", "F89", "I63", "C15", "M05", "S14", "Q71", "G72", "M32", "Q53", "E28", "I51", "G81", "O10", "J45", "E11", "M19", "D56", "F18", "Q38", "D73", "H55", "Q67", "C56", "Z90", "C73", "M10", "I23", "H31", "G83", "Q76", "F88", "L94", "E22", "H04 12", "Q20", "M45", "C50", "F25", "C61", "E68", "T56", "N15", "N03", "Q41", "C75", "I74", "N16*", "L74", "N25", "H54", "F66", "N05", "E76", "C78", "Q44", "Q64", "C19", "Q92", "F19", "L90", "F33", "C09", "F50", "E88", "Q15", "E71", "I15", "C45", "G99*", "F34", "C88", "S68", "I85", "C94", "I52*", "Q22", "I68*", "D37", "E77", "J68", "G11", "H46", "Q85", "Q14", "Z43", "I27", "I50", "E75", "S08", "Q62", "T86", "I70", "S88", "J66", "Q77", "I13", "F41", "Q75", "C91", "I25", "G57", "F24", "I45", "E21", "P29", "D68", "N80", "C13", "G32*", "I60", "I77", "F51", "D61", "C90", "E23", "J61", "F98", "I43", "Q35", "E05", "F69", "C76", "C47", "G91", "C48", "Z49", "F52", "Q13", "M49*", "M06", "D44", "F95", "P35", "F28", "Q56", "F11", "G12", "F16", "I07", "F94", "G82", "E00", "J31", "M07*", "I61", "C21", "D66", "G94*", "M18", "G54", "J47", "F40", "D83", "I44", "C57", "J44", "N60", "Q30", "R26", "Q84", "Q25", "C07", "I34", "Q50", "Q83", "I08", "E73", "K90", "Q32", "I72", "D80", "D89", "Q10", "R32", "Z99", "Q79", "O11", "H47", "Q05", "C46", "G46*", "G61", "Q45", "M34", "C08", "D07", "E80", "C68", "C33", "M46", "E72", "G13*", "G26*", "M91", "D86", "S28", "Q31", "G58", "D03", "F15", "F64", "C31", "N95", "G56", "H90", "M43", "E03", "N31", "C77", "D38", "F80", "C11", "D55", "Q12", "I73", "F98 0", "G95", "C32", "C62", "F82", "Q52", "F72", "F09", "Q68", "H35", "C22", "I12", "G35", "Q99", "F10", "D41", "C38", "C41", "I21", "R48", "Z94", "C05", "C40", "C83", "G46", "J96", "M23", "C54", "E16", "Q39", "G70", "H28*", "M40", "J84", "B20", "M48", "Q36", "C55", "T57", "C64", "F29", "Q98", "M87", "F71", "G25", "S98", "Z96", "A52", "D71", "I65", "I62", "E24", "H40", "C18", "C63", "F45", "J42", "L44", "J43", "I49", "C53", "C96", "E78", "F79", "Z91", "C85", "I71", "L40", "B24", "A71", "S78", "G80", "N04", "I11", "Q69", "M16", "F05", "F84", "M42", "K59", "C12", "N18", "E85", "D77*", "C72", "N14", "C69", "M15", "G62", "N26", "Q82", "B92", "Q65", "F12", "F01", "G73*", "C84", "F63", "N08*", "Q81", "Q18", "H36*", "K70", "F60", "Z73", "E13", "C65", "N40", "J62", "K51", "E14", "K77*", "C97", "Q61", "G20", "J70", "H27", "S24", "K71", "E31", "D58", "E26", "D42", "E04", "L20", "F07", "Z45", "H34", "C81", "B90", "M24", "E66", "Q78", "F65", "M92", "J60", "Q16", "Q27", "C34", "Q04", "C04", "E65", "C82", "S48", "M86", "M30", "C10", "D72", "K74", "S38", "F48", "F78", "D76", "H49", "I05", "I06", "C58", "I78", "Q24", "E83", "E27", "D09", "Q66", "C25", "M08", "C71", "D00", "Q70", "C23", "E25", "E70", "Q43", "J63", "Q23", "L75", "I10", "I26", "M90*", "Q73", "F43", "Q97", "Q26", "K72", "E79", "C95", "D63*", "Z95", "Q01", "N02", "C92", "I47", "C51", "H33", "C24", "F30", "D81", "I36", "D05", "F99", "I38", "G36", "Q90", "k76 0", "J32", "I66", "B21", "F39", "C79", "P04", "D70", "F31", "I69", "I24", "I79*", "C39", "M36*", "Q95", "Q00", "C60", "D69", "M41", "I42", "C66", "S58", "Q21", "R54", "C80", "J99*", "F21", "G63*", "H32*", "Q42", "M31", "B18", "D69 6", "D06", "J64", "F22", "F13", "E10", "Q07", "E84", "D57", "K50", "Q72", "K57", "F59", "J37", "H91", "F02*", "Q74", "J81", "C49", "G60", "E23 2", "E20", "C37", "N07", "J41", "Q34", "D84", "Q86", "C74", "M93", "D01", "J65", "Q60", "F54", "F20", "Q63", "F81", "N47", "L41", "Q55", "D39", "Z89", "E34", "E02", "J67", "C16", "M33", "I64", "C20", "A53", "Q89", "S34", "Q80", "F14", "D45", "N17", "F90", "A60", "G21", "N11", "R47", "M96", "Q02", "C06", "C93", "G90", "I20", "B91", "K73", "N97", "Q54", "Q93", "K55", "T82", "Q37", "C70", "M83", "I09", "Q03", "C01", "L42", "L71", "N41", "Z97", "C17", "F42", "M11", "Q06", "F00*", "F17", "I35", "D40", "E74", "Z93", "G71", "L45*", "Q96", "N06", "E35*", "G30", "M12", "Q33", "Q91", "F06", "G10", "L93", "M81", "F55", "G24", "G40", "D04", "F93", "D43", "Q28", "G23", "I46", "Q17", "H42*", "C30", "C26", "I48", "I39*"], "excludedOp": ["E66", "N97", "E66 3", "R63 6", "N46", "Z00", "Y59", "Z41 2", "B20", "B24", "E66 8", "Z30", "B21", "B22", "B23"]}, "suspiciousProviders": ["Ebad al Rahman Pharmacy", "Dr. Taha Yaseen Hospital", "Maghagha Center for Catheterization & CCU", "Dr. Islam Fathy Pharmacy - Sohag", "Dr. Ahmed Atef Helmy El-Sayed El-Shimmy (Al-Hayat Integrated Medical Center)", "Elobour hospital (kafr sakr)", "Menia General Surgery Center", "44124", "Wahet Al Shifa Specialized Hospital", "Al Zohery Hospital", "Nahas New Pharmacy - Qena", "One Day Surgery Hospital - Samalout (MOH)", "Makka Specialized Hospital", "Menia National Hospital", "Al-Kawthar Center for Internal Medicine & ICU", "Dr. Mohamed Amin Abo Hany Pharmacy", "Al- Yosr Hospital", "Zahraa Modern Hospital - Kafr El Sheikh", "Dar El Shefa Hospital", "Nefertari Specialized Hospital", "Al-Nouri Specialized Hospital"], "specialBeneficiaries": {"ssaRetiree": ["Spouse / Retiree", "Child / Retiree"], "ssaFam": ["Child / Emp CAT A", "Child / Emp CAT B", "Spo / Emp CAT A", "Spo / Emp CAT B"], "basata": ["EMP, SPO CAT B", "EMP, SPO CAT C", "CHI CAT B", "CHI CAT C"]}};
+
+window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending Receving Date,Recieving Date,Provider Id,PROVIDER ENG NAME,Provider Type Name,Generator Provider,Eng Member Name,Member Id,Card No,Employee Code,Gender,Age,Eng Ins Company Name,Client Name,Beneficiary Category,Policy Id,Cancel Date,Claim Form Id,Form Sub Id,Claim Set Id,Claim Code,Claim Form Serial,Act Date,Primary ICD Description,Primary ICD Code,Icd Description,ICD Code,Approval Id,Stamped Approval Attached,Medical Operation,Claim Type,Service Name,Copayment Applied,Discountapplied,CPT CODE,CPT ID,CPT DESCRIPTION,Act Name,Quantity,Claimed Value,Total Gross,Original Value,Provider Discount,Cop Percent,Discount Value,Copayment value,Provider Due Value Nd,Net Amount,Provider Due Value,Debit Value,Policy Payment,Total Amount Inpatient,Provider Code,Provider Memo,Member Code,Member Memo,Type Of Fund,Approval Date,Contract Id,Client Id,Branch Name,Max Annual,Parent Copy Claim Code,Parent Resub Claim Code,Processname,ND CLAIM ID,Approval Excep Flag,ADMIN Fees,GENRATOR_PROVIDER ID,Discount Description,IS_MONTHLY\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,شيماء محمود احمد مصطفى,267850,267850,NBE/FAM-141941-10-S,Female,46,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-SPO-B,1014,31/12/2026,25480202,71218585,17363594,212751-1,6815045,29-JAN-26,Low Back Pain,M54.5,Low Back Pain,M54 5,,YES,,Scan,Rad-Srv,Yes,Yes,,,,Xray Hip Joint (2 views),1,155,155,155,0,0,0,0,155,155,155,0,155,0,,,,,Ceiling,27-JUL-26,1251,158,Head Office,2000000,,204036-105,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,شيماء محمود احمد مصطفى,267850,267850,NBE/FAM-141941-10-S,Female,46,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-SPO-B,1014,31/12/2026,25480202,71218584,17363594,212751-1,6815045,29-JAN-26,Low Back Pain,M54.5,Low Back Pain,M54 5,,YES,,Scan,Rad-Srv,Yes,Yes,,,,Xray Spine (Dynamic) (6 views),1,270,270,270,0,0,0,0,270,270,270,0,270,0,,,,,Ceiling,27-JUL-26,1251,158,Head Office,2000000,,204036-105,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,مديحه مجدى محمد الكردى,404250,404250,NBE-229405-10,Female,29,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25480319,71218725,17527522,212751-10,6692994,26-JAN-26,Cervical Disc Disorders,M50. ,Cervical Disc Disorders,M50  ,,YES,,Physiotherapy,Phs-Srv,Yes,Yes,,,,جلسةالعلاج الشامل (أكثر من أربع أنواع)للعضو الواحد,12,110,1320,1320,0,0,0,0,1320,1320,1320,0,1320,0,,,,,Ceiling,29-JUL-26,1249,127,Employee,2000000,,204036-777,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,مديحه مجدى محمد الكردى,404250,404250,NBE-229405-10,Female,29,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25480319,71218724,17527522,212751-10,6692994,26-JAN-26,Cervical Disc Disorders,M50. ,Cervical Disc Disorders,M50  ,,YES,,Physiotherapy,Phs-Srv,Yes,Yes,,,,جلسة ليزر عالي التردد,12,500,6000,6000,0,0,0,0,6000,6000,6000,0,6000,0,,,,,Ceiling,29-JUL-26,1249,127,Employee,2000000,,204036-777,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,مديحه مجدى محمد الكردى,404250,404250,NBE-229405-10,Female,29,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25480319,71218726,17527522,212751-10,6692994,26-JAN-26,Cervical Disc Disorders,M50. ,Cervical Disc Disorders,M50  ,,YES,,Physiotherapy,Phs-Srv,Yes,Yes,,,,جلسة الموجات الكهرومغناطيسية ,12,100,1200,1200,0,0,0,0,1200,1200,1200,0,1200,0,,,,,Ceiling,29-JUL-26,1249,127,Employee,2000000,,204036-777,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,مى عبد السميع محمد جمعه,264025,264025,NBE/FAM-185502-10-S,Female,40,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-SPO-B,1014,31/12/2026,25480321,71218732,17527037,212751-11,6815172,26-JAN-26,Sprain Of Ankle,S93.4,Sprain Of Ankle,S93 4,,YES,,Physiotherapy,Phs-Srv,Yes,Yes,,,,جلسة الموجات الكهرومغناطيسية ,6,100,600,600,0,0,0,0,600,600,600,0,600,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-783,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,مى عبد السميع محمد جمعه,264025,264025,NBE/FAM-185502-10-S,Female,40,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-SPO-B,1014,31/12/2026,25480321,71218733,17527037,212751-11,6815172,26-JAN-26,Sprain Of Ankle,S93.4,Sprain Of Ankle,S93 4,,YES,,Physiotherapy,Phs-Srv,Yes,Yes,,,,جلسةالعلاج الشامل (أكثر من أربع أنواع)للعضو الواحد,6,110,660,660,0,0,0,0,660,660,660,0,660,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-783,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,مى عبد السميع محمد جمعه,264025,264025,NBE/FAM-185502-10-S,Female,40,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-SPO-B,1014,31/12/2026,25480321,71218731,17527037,212751-11,6815172,26-JAN-26,Sprain Of Ankle,S93.4,Sprain Of Ankle,S93 4,,YES,,Physiotherapy,Phs-Srv,Yes,Yes,,,,جلسة ليزر عالي التردد,6,500,3000,3000,0,0,0,0,3000,3000,3000,0,3000,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-783,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,محمد تامر عثمان السيد عثمان,252428,252428,NBE/FAM-129432-10-C2,Male,20,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-CHI-B,1014,31/12/2026,25480322,71218734,17539054,212751-12,6692883,15-FEB-26,Low Back Pain,M54.5,Low Back Pain,M54 5,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-786,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,اسلام صمت سيد عبده,250177,250177,NBE/FAM-158245-10-C3,Male,25,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-CHI-B,1014,31/12/2026,25480324,71218739,17539056,212751-13,6692884,16-FEB-26,Other Intervertebral Disc Disorder,M51. ,Other Intervertebral Disc Disorder,M51  ,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-787,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,,رنا رضا صالح عبدالعظيم العيسوى,489589,489589,NBE-235498-10,Female,38,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25517745,71321816,18383875,212751-14,,27-FEB-26,Iron-Deficiency Anemia,D50. ,Iron-Deficiency Anemia,D50  ,,YES,,Inpatient,Hos-IP-Srv,NO,No,,,,Hospital Services,1,34.75,34.75,0,0,0,0,0,34.75,34.75,34.75,0,34.75,0,,AS PER CONTRACT PRICE LIST,,,Ceiling,30-JUL-26,1249,127,Employee,2000000,,,MOHAMED_ABDELKARIM_ORA,,,0,,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,,رنا رضا صالح عبدالعظيم العيسوى,489589,489589,NBE-235498-10,Female,38,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25517745,71321815,18383875,212751-14,,27-FEB-26,Iron-Deficiency Anemia,D50. ,Iron-Deficiency Anemia,D50  ,,YES,,Inpatient,Hos-IP-Srv,NO,No,,,,Hospital Medications,1,84.5,84.5,0,0,0,0,0,84.5,84.5,84.5,0,84.5,0,,AS PER CONTRACT PRICE LIST,,,Ceiling,30-JUL-26,1249,127,Employee,2000000,,,MOHAMED_ABDELKARIM_ORA,,,0,,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,,رنا رضا صالح عبدالعظيم العيسوى,489589,489589,NBE-235498-10,Female,38,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25517745,71321814,18383875,212751-14,,27-FEB-26,Iron-Deficiency Anemia,D50. ,Iron-Deficiency Anemia,D50  ,,YES,,Inpatient,Hos-IP-Srv,NO,No,,,,Hospital Accommodation,1,137.5,137.5,0,0,0,0,0,137.5,137.5,137.5,0,137.5,0,,AS PER CONTRACT PRICE LIST,,,Ceiling,30-JUL-26,1249,127,Employee,2000000,,,MOHAMED_ABDELKARIM_ORA,,,0,,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,,رنا رضا صالح عبدالعظيم العيسوى,489589,489589,NBE-235498-10,Female,38,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25517745,71321817,18383875,212751-14,,27-FEB-26,Iron-Deficiency Anemia,D50. ,Iron-Deficiency Anemia,D50  ,,YES,,Inpatient,Hos-IP-Srv,NO,No,99070,5496,Hospital Consumables,Hospital Consumables,1,210,210,0,0,0,0,0,210,210,210,0,210,0,,AS PER CONTRACT PRICE LIST,,,Ceiling,30-JUL-26,1249,127,Employee,2000000,,,MOHAMED_ABDELKARIM_ORA,,,0,,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,هدير شعبان ابراهيم ابراهيم,369534,369534,NBE/FAM-222190-10-S,Female,33,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-SPO-B,1014,31/12/2026,25480305,71218697,17532840,212751-2,6692878,02-FEB-26,Impingement Syndrome Of Shoulder,M75.4,Impingement Syndrome Of Shoulder,M75 4,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-252,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,بسام احمد سمير محمد,636331,636331,NBE-240031-10,Male,27,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25480308,71218702,17532995,212751-4,6692880,08-FEB-26,Other Disorders Of Bone,M89. ,Other Disorders Of Bone,M89  ,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1249,127,Employee,2000000,,204036-355,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,خلود عادل عبدالباسط اسماعيل,388802,388802,NBE-228133-10,Female,34,National Bank Of Egypt,National Bank Of Egypt,Employee CAT B,1018,31/12/2026,25480309,71218703,17533089,212751-5,6692999,11-FEB-26,Dislocation -  Sprain  -  Strain Of Joints And Ligaments At Wrist And Hand,S63. ,Dislocation  Sprain   Strain Of Joints And Ligaments At Wrist And Hand,S63  ,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1249,127,Employee,2000000,,204036-435,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,محمد جابر حافظ عبدالحليم,165712,109769,NBE-90201-20,Male,60,National Bank Of Egypt,National Bank Of Egypt,Retiree CAT A,1018,31/12/2026,25480311,71218706,17523100,212751-6,6385339,12-FEB-26,Osteoarthritis of knee -  unspecified,M17.9,Osteoarthritis of knee  unspecified,M17 9,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1250,127,Retiree,2000000,,204036-446,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,رنا سعيد صيام محمود,267530,267530,NBE/FAM-200031-10-S,Female,37,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-SPO-B,1014,31/12/2026,25480312,71218707,17537435,212751-7,6403502,18-FEB-26,Cutaneous Abcess - Furncle And Carbuncle,L02. ,Cutaneous Abcess Furncle And Carbuncle,L02  ,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-591,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,مصطفى هانى مصطفى على سالم,308466,308466,NBE/FAM-91351-20-C2,Male,24,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-RETIREE-CHI-B,1014,31/12/2026,25480314,71218712,17538696,212751-8,6692886,25-FEB-26,Low Back Pain,M54.5,Low Back Pain,M54 5,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-623,AHMED_GOMAAA_ORA,,,0,107141,,NO\nProvider batch-reprocess,212751,,,19-JUL-26,107141,British Hospital,Hospital,British Hospital,يارا علاء محمد ابراهيم محمد جاد,285916,285916,NBE/FAM-173899-10-C2,Female,14,Social Services Association,جمعية الخدمات الاجتماعية للعاملين بالبنك الاهلى المصرى,NBE-EMP-CHI-B,1014,31/12/2026,25480315,71218715,17538801,212751-9,6692882,22-FEB-26,Dislocation -  Sprain  -  Strain Of Joints And Ligaments At Wrist And Hand,S63. ,Dislocation  Sprain   Strain Of Joints And Ligaments At Wrist And Hand,S63  ,,NO,,Consultation,Ex-HosCli,Yes,Yes,,,,الكشف الموحد,1,200,200,200,0,0,0,0,200,200,200,0,200,0,,,,,Ceiling,29-JUL-26,1251,158,Head Office,2000000,,204036-672,AHMED_GOMAAA_ORA,,,0,107141,,NO";
+</script>
+  <script>
+(function (global) {
+  const MONTHS = {
+    JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5,
+    JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11
+  };
+
+  function parseCSV(text) {
+    if (!text) return [];
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field);
+          field = '';
+        } else if (ch === '\r') {
+          if (text[i + 1] === '\n') i++;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else if (ch === '\n') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows.filter(r => r.some(cell => cell !== ''));
+  }
+
+  function parseDate(str) {
+    if (!str) return null;
+    const s = String(str).trim();
+    if (!s) return null;
+
+    // DD-MMM-YY or DD-MMM-YYYY
+    let m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/);
+    if (m) {
+      const day = parseInt(m[1], 10);
+      const mon = MONTHS[m[2].toUpperCase()];
+      let yr = parseInt(m[3], 10);
+      if (yr < 100) yr += 2000;
+      if (mon !== undefined) return Date.UTC(yr, mon, day);
+    }
+
+    // DD/MM/YYYY or D/M/YYYY
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    if (m) {
+      const day = parseInt(m[1], 10);
+      const mon = parseInt(m[2], 10) - 1;
+      let yr = parseInt(m[3], 10);
+      if (yr < 100) yr += 2000;
+      return Date.UTC(yr, mon, day);
+    }
+
+    // YYYY-MM-DD
+    m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) {
+      return Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+    }
+
+    const t = Date.parse(s);
+    return Number.isNaN(t) ? null : t;
+  }
+
+  function daysDiff(d1, d2) {
+    if (d1 === null || d2 === null) return null;
+    return Math.round((d1 - d2) / 86400000);
+  }
+
+  function num(val) {
+    if (val === '' || val === null || val === undefined) return 0;
+    const n = parseFloat(String(val).replace(/,/g, ''));
+    return Number.isNaN(n) ? 0 : n;
+  }
+
+  function hasText(haystack, needle) {
+    return String(haystack || '').toLowerCase().includes(String(needle).toLowerCase());
+  }
+
+  function buildSets(lookup) {
+    return {
+      dentalConClients: new Set(lookup.tob.dentalConClients),
+      optVatClients: new Set(lookup.tob.optVatClients),
+      crCiClients: new Set(lookup.tob.crCiClients),
+      labRadExceptErClients: new Set(lookup.tob.labRadExceptErClients),
+      activePolicies: new Set(lookup.activePolicies),
+      pendingReportNames: new Set(lookup.specialProviders.pendingReportNames),
+      noDeductionIds: new Set(lookup.specialProviders.noDeductionIds),
+      noCutoffIds: new Set(lookup.specialProviders.noCutoffIds),
+      labRadWithApproval: new Set(lookup.specialProviders.labRadWithApproval),
+      providerComments: lookup.specialProviders.providerComments || {},
+      icdGender: lookup.genderAge.icdGender || {},
+      ageLt2: new Set(lookup.genderAge.ageLt2.map(s => s.trim())),
+      ageLt15: new Set(lookup.genderAge.ageLt15.map(s => s.trim())),
+      ageGt12: new Set(lookup.genderAge.ageGt12.map(s => s.trim())),
+      ageGt40: new Set(lookup.genderAge.ageGt40.map(s => s.trim())),
+      chronicIcd: new Set(lookup.icdServices.chronic.map(s => s.trim())),
+      criticalIcd: new Set(lookup.icdServices.critical.map(s => s.trim())),
+      combinedIcd: new Set(lookup.icdServices.combined.map(s => s.trim())),
+      excludedOpIcd: new Set(lookup.icdServices.excludedOp.map(s => s.trim())),
+      suspiciousProviders: new Set(lookup.suspiciousProviders),
+      ssaRetiree: new Set(lookup.specialBeneficiaries.ssaRetiree),
+      ssaFam: new Set(lookup.specialBeneficiaries.ssaFam),
+      basata: new Set(lookup.specialBeneficiaries.basata),
+    };
+  }
+
+  // Map CSV row by header name or fallback column index
+  function mapRow(rawRow, headerIndex) {
+    const get = (names, fallbackIdx) => {
+      for (const n of names) {
+        const idx = headerIndex[n.toLowerCase()];
+        if (idx !== undefined && rawRow[idx] !== undefined) return String(rawRow[idx]).trim();
+      }
+      return rawRow[fallbackIdx] !== undefined ? String(rawRow[fallbackIdx]).trim() : '';
+    };
+
+    const getRaw = (names, fallbackIdx) => {
+      for (const n of names) {
+        const idx = headerIndex[n.toLowerCase()];
+        if (idx !== undefined && rawRow[idx] !== undefined) return String(rawRow[idx]);
+      }
+      return rawRow[fallbackIdx] !== undefined ? String(rawRow[fallbackIdx]) : '';
+    };
+
+    return {
+      batchType: get(['Batch Type Name', 'Batch Type'], 0),
+      batchId: get(['Batch Id', 'Batchid'], 1),
+      parentBatchId: get(['Parent Batch Id', 'Parent Batch ID'], 2),
+      pendingReceivingDate: get(['Pending Receving Date'], 3),
+      receivingDate: get(['Recieving Date', 'Receiving Date'], 4),
+      providerId: get(['Provider Id', 'Providerid'], 5),
+      providerName: get(['PROVIDER ENG NAME', 'Provider Name For Batch'], 6),
+      provType: get(['Provider Type Name', 'Prov Type'], 7),
+      generatorProvider: get(['Generator Provider'], 8),
+      memberName: get(['Eng Member Name', 'English Name of Member / Beneficiary'], 9),
+      memberId: get(['Member Id', 'Memberid'], 10),
+      cardNo: get(['Card No', 'Card Number'], 11),
+      employeeCode: get(['Employee Code', 'EMPLOYEE CODE'], 12),
+      gender: get(['Gender'], 13),
+      age: num(get(['Age'], 14)),
+      insCompany: get(['Eng Ins Company Name', 'Insurance Company'], 15),
+      clientName: get(['Client Name', 'Name of Insurred Client for current act'], 16),
+      beneficiaryCategory: get(['Beneficiary Category', 'Beneficiarycategory'], 17),
+      policyId: get(['Policy Id', 'Policyid'], 18),
+      cancelDate: get(['Cancel Date'], 19),
+      claimFormId: get(['Claim Form Id', 'Claimformid'], 20),
+      formSubId: get(['Form Sub Id', 'Formsubid'], 21),
+      claimSetId: get(['Claim Set Id', 'Claimsetid'], 22),
+      claimCode: get(['Claim Code', 'Claimcode'], 23),
+      claimFormSerial: get(['Claim Form Serial'], 24),
+      actDate: get(['Act Date', 'Act Service Date'], 25),
+      primaryIcdDesc: get(['Primary ICD Description', 'Primary ICD'], 26),
+      primaryIcdCode: get(['Primary ICD Code'], 27),
+      icdDesc: get(['Icd Description', 'Description of ICD / Diagnosis'], 28),
+      icdCodeRaw: getRaw(['ICD Code', 'Icd_Code'], 29),
+      icdCode: get(['ICD Code', 'Icd_Code'], 29),
+      approvalId: get(['Approval Id', 'Approval #'], 30),
+      stampedApproval: get(['Stamped Approval Attached', 'Stamped Approval'], 31),
+      medicalOperation: get(['Medical Operation'], 32),
+      claimType: get(['Claim Type'], 33),
+      serviceName: get(['Service Name', 'Service'], 34),
+      coFlag: get(['Copayment Applied', 'Co% Flag'], 35),
+      discountFlag: get(['Discountapplied', 'Discnt Flag'], 36),
+      cptCode: get(['CPT CODE'], 37),
+      cptId: get(['CPT ID'], 38),
+      cptDesc: get(['CPT DESCRIPTION'], 39),
+      actName: get(['Act Name', 'Service Act Name'], 40),
+      quan: num(get(['Quantity', 'Quan'], 41)),
+      claimed: num(get(['Claimed Value', 'Claimed'], 42)),
+      claimedRaw: get(['Claimed Value', 'Claimed'], 42),
+      totalGross: num(get(['Total Gross', 'Totalgross'], 43)),
+      original: num(get(['Original Value', 'Original'], 44)),
+      discountPct: num(get(['Provider Discount', 'Discount'], 45)),
+      coPct: num(get(['Cop Percent', 'Co %'], 46)),
+      discountAmnt: num(get(['Discount Value', 'Discount Amnt'], 47)),
+      copayAmnt: num(get(['Copayment value', 'CoPay Amnt'], 48)),
+      providerDueNd: num(get(['Provider Due Value Nd', 'Providerduevalue'], 49)),
+      netAmount: num(get(['Net Amount', 'Providernetclaims'], 50)),
+      approved: num(get(['Provider Due Value', 'Approved'], 51)),
+      debitValue: num(get(['Debit Value', 'Debit value'], 52)),
+      policyPayment: num(get(['Policy Payment', 'Policy Payement'], 53)),
+      totalAmountInpatient: num(get(['Total Amount Inpatient'], 54)),
+      providerCode: get(['Provider Code'], 55),
+      providerMemo: get(['Provider Memo', 'Providermemo'], 56),
+      memberCode: get(['Member Code'], 57),
+      memberMemo: get(['Member Memo', 'Membermemo'], 58),
+      typeOfFund: get(['Type Of Fund'], 59),
+      approvalDate: get(['Approval Date', 'Approvaldate'], 60),
+      contractId: get(['Contract Id', 'Contractid'], 61),
+      clientId: get(['Client Id', 'Clientid'], 62),
+      branchName: get(['Branch Name', 'Branchname'], 63),
+      maxAnnual: num(get(['Max Annual'], 64)),
+      parentCopyClaimCode: get(['Parent Copy Claim Code', 'Parent_Copy_Claim_Code'], 65),
+      parentResubClaimCode: get(['Parent Resub Claim Code', 'Parent_Resub_Claim_Code'], 66),
+      processorName: get(['Processname', 'Processor name'], 67),
+      ndClaimId: get(['ND CLAIM ID'], 68),
+      approvalExcepFlag: get(['Approval Excep Flag'], 69),
+    };
+  }
+
+  function validateBatch(csvText, lookup) {
+    const rawRows = parseCSV(csvText);
+    if (rawRows.length < 2) {
+      return { rows: [], error: 'CSV has no data rows.' };
+    }
+
+    const headers = rawRows[0];
+    const headerIndex = {};
+    headers.forEach((h, idx) => {
+      headerIndex[String(h).trim().toLowerCase()] = idx;
+    });
+
+    const sets = buildSets(lookup);
+    const rows = rawRows.slice(1).map((r, i) => {
+      const row = mapRow(r, headerIndex);
+      row._rowIndex = i + 1;
+      return row;
+    });
+
+    // Precompute SUMIF(ClaimCode, ProviderDueNd) for CG (IP Approval limit bug)
+    const sumProviderDueNdByClaim = {};
+    for (const r of rows) {
+      if (r.claimCode) {
+        sumProviderDueNdByClaim[r.claimCode] = (sumProviderDueNdByClaim[r.claimCode] || 0) + r.providerDueNd;
+      }
+    }
+
+    const deductionNoteKeywords = [
+      'ا', 'ل', 'خ', '90 days', 'service reimbursement only',
+      'validity', 'excluded', 'expiry date', 'service not covered',
+      'not registered', 'contract', 'nicedeer', 'nd'
+    ];
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const prevClaim = i > 0 ? rows[i - 1].claimCode : '';
+      const flags = [];
+
+      const dReceiving = parseDate(r.receivingDate);
+      const dPending = parseDate(r.pendingReceivingDate);
+      const dCancel = parseDate(r.cancelDate);
+      const dAct = parseDate(r.actDate);
+      const dApproval = parseDate(r.approvalDate);
+
+      // BT: Active?
+      r.isActive = Boolean(r.batchId && (r.gender === 'Male' || r.gender === 'Female'));
+
+      // BU: After Dash
+      const dashIdx = r.claimCode.indexOf('-');
+      r.afterDash = dashIdx >= 0 ? parseInt(r.claimCode.slice(dashIdx + 1), 10) || 0 : 0;
+
+      // BV: Deduction per act
+      r.deductionPerAct = r.totalGross !== r.approved ? +(r.totalGross - r.approved).toFixed(2) : 0;
+
+      // BX: EDI
+      if (r.processorName === 'EDI_CLAIMS_ORA') {
+        flags.push('Unprocessed!');
+      }
+
+      // BY: Ended Policy
+      if (r.processorName) {
+        const recMinusCancel = daysDiff(dReceiving, dCancel);
+        const appMinusCancel = daysDiff(dApproval, dCancel);
+        if (recMinusCancel !== null && recMinusCancel > 180) {
+          flags.push('Ended Policy');
+        } else if (r.approved !== 0 && appMinusCancel !== null && appMinusCancel > 170 && !sets.activePolicies.has(r.clientId)) {
+          flags.push('INFORM SUPERVISOR about Policy !!');
+        }
+      }
+
+      // BZ: Not Insured / Test Member
+      if (hasText(r.memberName, 'Not Insured Member') || hasText(r.memberName, 'Test')) {
+        flags.push(r.approved !== 0 ? 'Not insured and approved !!' : 'Not insured Member');
+      }
+
+      // CA: Approved Vs Deduction Note
+      if (r.approved === 0 && r.claimed !== 0) {
+        const memoLower = r.providerMemo.toLowerCase();
+        const hasNote = deductionNoteKeywords.some(k => memoLower.includes(k)) ||
+          hasText(r.memberMemo, 'service after expiry date');
+        if (!hasNote) {
+          flags.push('Missing Deduction Note');
+        }
+      }
+
+      // CC: Gender validation
+      const expectedGender = sets.icdGender[r.icdCode];
+      if (expectedGender && expectedGender !== r.gender) {
+        flags.push('Wrong Gender');
+      }
+
+      // CD: Age Validation
+      if (
+        (r.age > 2 && sets.ageLt2.has(r.icdCode)) ||
+        (r.age > 15 && sets.ageLt15.has(r.icdCode)) ||
+        (r.age < 12 && r.age !== 0 && sets.ageGt12.has(r.icdCode)) ||
+        (r.age < 40 && r.age !== 0 && sets.ageGt40.has(r.icdCode))
+      ) {
+        flags.push("Age doesn't match with ICD");
+      }
+
+      // CF: Cut-Off detection
+      const recMinusAct = daysDiff(dReceiving, dAct);
+      const pendMinusAct = daysDiff(dPending, dAct);
+      if (!r.parentResubClaimCode && !sets.noCutoffIds.has(r.providerId) && recMinusAct !== null && recMinusAct > 90) {
+        if (hasText(r.providerMemo, 'approved directly')) {
+          flags.push('Cut-Off & Approved by processor!');
+        } else if (pendMinusAct !== null && pendMinusAct > 90) {
+          flags.push('Cut-Off');
+        } else if (r.pendingReceivingDate) {
+          flags.push('Waive Cut-Off');
+        } else {
+          flags.push('Cut-Off');
+        }
+      }
+
+      // CG: IP Approval limit bug
+      if (r.totalAmountInpatient > 0 && r.claimCode !== prevClaim) {
+        if ((sumProviderDueNdByClaim[r.claimCode] || 0) - r.totalAmountInpatient > 0) {
+          flags.push('Approval limit Bug');
+        }
+      }
+
+      // CH: Child vs Service
+      if (hasText(r.beneficiaryCategory, 'CHI') && (hasText(r.actName, 'vagi') || hasText(r.actName, 'مهبل'))) {
+        flags.push(`${r.actName} not valid for CHILD!!`);
+      }
+
+      // CK: Provider-No Deduction
+      if (sets.noDeductionIds.has(r.providerId) && r.deductionPerAct !== 0 && (r.approved === 0 || r.providerMemo === 'As Per Contract Price List')) {
+        flags.push(`${r.providerName} shouldn't have deduction`);
+      }
+
+      // CL: Wrong Cut-Off
+      if (hasText(r.memberMemo, '90 days') && (sets.noCutoffIds.has(r.providerId) || r.parentResubClaimCode !== '')) {
+        flags.push('Wrong Cut-Off');
+      }
+
+      // CM: Providers memo vs deduction
+      if (
+        r.providerId !== '2771' &&
+        r.providerMemo !== 'As Per Contract Price List' &&
+        !hasText(r.providerMemo, 'directly') &&
+        ((r.providerMemo !== '' && r.deductionPerAct === 0) || (r.providerCode !== '' && r.providerMemo !== '' && r.approved > 0))
+      ) {
+        flags.push('Provider memo But no deduction !');
+      }
+
+      // CN: Special Providers
+      const noApp = !r.approvalId && r.stampedApproval.toLowerCase() === 'no';
+      if (sets.labRadWithApproval.has(r.providerId) && sets.labRadWithApproval.has(r.serviceName) && r.approved !== 0 && noApp) {
+        flags.push('Provider requires approval for Lab/Rad');
+      } else if (r.providerId === '4656' && hasText(r.serviceName, 'lab') && r.approved !== 0 && noApp) {
+        flags.push('Lab. Not Covered');
+      }
+
+      // CO: Check Quantity
+      if (r.quan === 1 && r.original !== 0 && r.claimed > r.original && !r.ndClaimId) {
+        const unitDisc = r.original - (r.discountPct / 100) * r.original;
+        if (unitDisc > 0 && Math.abs(r.claimed % unitDisc) < 1e-6) {
+          flags.push('Check Quan.');
+        }
+      }
+
+      // CP: Check negative
+      if (r.quan < 0) {
+        flags.push('Negative Quant');
+      } else if (r.approved < 0) {
+        flags.push('Wrong negative amount');
+      }
+
+      // CQ: TAS/MASH vs Kuwaiti
+      if ((r.clientId === '233' || r.clientId === '234') && r.providerId === '104620' && r.approved !== 0 && noApp) {
+        flags.push('TAS/MASH Not Covered in Kuwaiti');
+      }
+
+      // CR: Cleopatra ANC Validation
+      if ((r.clientId === '127' || r.clientId === '158') && (hasText(r.serviceName, 'ANC') || hasText(r.serviceName, 'Dlv')) && r.debitValue === 0 && r.providerId === '2771') {
+        flags.push('ANC Service requires debit');
+      }
+
+      // CS: 90-180
+      if (r.clientId === '127' || r.clientId === '158' || r.clientId === '261') {
+        if (r.actDate && recMinusAct !== null && recMinusAct > 90 && recMinusAct < 180) {
+          flags.push('Waive and Breakdown mail');
+        } else if (recMinusAct !== null && recMinusAct > 180 && r.approved > 0 && r.parentResubClaimCode) {
+          flags.push('Resub >180 Days breakdown');
+        } else if (recMinusAct !== null && recMinusAct > 180 && r.approved > 0) {
+          flags.push('NBE>180');
+        }
+      }
+
+      // CV: ANC/DLV/OPT/DEN ICD Validation
+      if (
+        ((hasText(r.serviceName, 'ANC') || hasText(r.serviceName, 'DLV')) && r.icdCode !== 'Z34' && r.icdCode !== 'O82' && r.icdCode !== 'O80') ||
+        (hasText(r.serviceName, 'OPT') && r.icdCode !== 'H52') ||
+        ((hasText(r.serviceName, 'DEN') || r.serviceName === 'Crowns') && r.icdCode.toUpperCase() !== 'K02')
+      ) {
+        flags.push('ANC/OPT/DEN Wrong ICD');
+      }
+
+      // CW: General ICD Check
+      if (r.icdCode === 'R68' && r.approved > 0) {
+        flags.push('General ICD');
+      }
+
+      // CX: Cholera/Vaccinations
+      if (r.icdCode === 'A00' || r.serviceName === 'Vaccinations') {
+        flags.push('Cholera/Vaccination Detected');
+      }
+
+      // CY: CR vs ICD Check
+      if (hasText(r.serviceName, '-Cr') && !sets.chronicIcd.has(r.icdCode)) {
+        flags.push('CR service with wrong ICD');
+      }
+
+      // CZ: Ci vs ICD check
+      if (hasText(r.serviceName, '-CI') && !sets.criticalIcd.has(r.icdCode)) {
+        flags.push('Ci service with wrong ICD');
+      }
+
+      // DA: Wrong -Srv Type
+      if ((hasText(r.serviceName, '-Srv') || r.serviceName === 'MED' || r.serviceName === 'OPP') && sets.combinedIcd.has(r.icdCode)) {
+        flags.push('Wrong Service Type');
+      }
+
+      // DB: Senate vs Prx/Lab/Rad
+      if (r.processorName && hasText(r.clientName, 'senate') && hasText(r.serviceName, 'prx')) {
+        flags.push("Senate shouldn't have prx service");
+      } else if (r.approved === 0 && noApp && (r.clientId === '303' || r.clientId === '306') && (hasText(r.serviceName, 'Lab') || hasText(r.serviceName, 'Rad')) && hasText(r.providerMemo, 'وجود موافقة')) {
+        flags.push('No Approval Needed for Senate Member');
+      }
+
+      // DC: Consultation validation
+      if (
+        (r.clientId === '324' || (hasText(r.beneficiaryCategory, 'CAT C') && r.clientId === '430') || (hasText(r.beneficiaryCategory, '- pri') && (r.clientId === '158' || r.clientId === '127'))) &&
+        hasText(r.serviceName, 'EX') && noApp && r.approved !== 0
+      ) {
+        flags.push('Approval is needed for consult');
+      }
+
+      // DD: Consult Limit Validation
+      if (['Ex-HosCli', 'Ex-PvtCli', 'Opt-Srv\\VAT', 'Den-Ex', 'ANC-Ex'].includes(r.serviceName)) {
+        const claimed4 = num(r.claimedRaw.slice(0, 4));
+        if ((r.policyId === '890' || r.policyId === '1014') && hasText(r.beneficiaryCategory, 'Special') && r.approved > 251) {
+          flags.push(`NBE FAM/Exception EX. Limit (250) Exceeded (${claimed4 - 250} )`);
+        } else if ((r.policyId === '890' || r.policyId === '1014') && r.approved > 501) {
+          flags.push(`NBE/FAM Ex. Limit (500) Exceeded (${claimed4 - 500} )`);
+        } else if (r.clientId === '232' && r.approved > 201) {
+          flags.push(`NBE club Ex. Limit (200) Exceeded (${claimed4 - 200} )`);
+        } else if ((r.policyId === '893' || r.policyId === '1016') && r.approved > 401 && (sets.ssaFam.has(r.beneficiaryCategory) || sets.ssaRetiree.has(r.beneficiaryCategory))) {
+          flags.push(`NBE/SSA spouse/child Ex. Limit (400) Exceeded (${claimed4 - 400} )`);
+        }
+      }
+
+      // DE: Dental Con validation
+      if (
+        r.serviceName === 'Den-Ex' && r.approved !== 0 && noApp && (
+          (hasText(r.beneficiaryCategory, '- pri') && (r.clientId === '158' || r.clientId === '127')) ||
+          (r.beneficiaryCategory === 'CAT, E' && r.policyId === '922') ||
+          ['971', '880', '897', '902', '1079'].includes(r.policyId) ||
+          sets.dentalConClients.has(r.clientId)
+        )
+      ) {
+        flags.push('Den. Consultation Approval Needed');
+      }
+
+      // DF: Dental Services
+      const dfSkip = (r.clientId === '127' || (r.clientId === '158' && !hasText(r.beneficiaryCategory, 'Special')) || r.ndClaimId !== '') &&
+        (r.serviceName === 'Den-Rad' || r.serviceName === 'Den-Lab') && r.approved !== 0 && noApp;
+      if (!dfSkip && (hasText(r.serviceName, 'Den') || r.serviceName.toLowerCase() === 'crowns') && r.serviceName !== 'Den-Ex' && r.approved !== 0 && noApp) {
+        if (r.provType === 'Hospital') {
+          flags.push('Dental Services Not Covered as per OP');
+        } else if (r.clientId !== '265') {
+          flags.push('Dental Services Need Approval');
+        }
+      }
+
+      // DG: ANC validation
+      if (hasText(r.serviceName, 'ANC') && r.approved !== 0 && noApp && !r.ndClaimId) {
+        flags.push('ANC Approval Needed');
+      }
+
+      // DH: OPT/VAT Validation
+      if (r.serviceName === 'Opt-Srv\\VAT' && r.approved !== 0 && noApp && (
+        sets.optVatClients.has(r.clientId) ||
+        (r.beneficiaryCategory === 'CAT E' && r.policyId === '922') ||
+        r.policyId === '971'
+      )) {
+        flags.push('Approval is needed for Opt\\VAT');
+      }
+
+      // DI: CR & CI validation
+      if (
+        (sets.crCiClients.has(r.clientId) || (r.policyId === '960' && r.beneficiaryCategory === 'CAT B')) &&
+        ['Lab-cr', 'Lab-ci', 'Rad-cr', 'Rad-ci'].includes(r.serviceName) &&
+        noApp && r.approved !== 0 && !r.ndClaimId
+      ) {
+        flags.push('Cr/Ci Approval Needed');
+      } else if (r.provType.toLowerCase() !== 'hospital' && hasText(r.medicalOperation, 'coronary angio')) {
+        flags.push('CT Angio should be ci');
+      }
+
+      // DJ: Accounts Need approval for All Services
+      const isLabRadOpp = hasText(r.serviceName, 'LAB') || hasText(r.serviceName, 'RAD') || hasText(r.serviceName, 'OPP');
+      const isLabRad = hasText(r.serviceName, 'LAB') || hasText(r.serviceName, 'RAD');
+      if (
+        ((r.clientId === '261' && sets.ssaRetiree.has(r.beneficiaryCategory)) ||
+          (r.clientId === '369' && sets.basata.has(r.beneficiaryCategory)) ||
+          (r.clientId === '430' && r.beneficiaryCategory === 'CAT C')) &&
+        isLabRadOpp && noApp && r.approved !== 0 && !r.ndClaimId
+      ) {
+        flags.push(`${r.serviceName} Services Need Approval`);
+      } else if (r.clientId === '324' && isLabRad && noApp && r.approved !== 0 && !r.ndClaimId) {
+        flags.push(`${r.serviceName} Services Need Approval`);
+      } else if (
+        r.provType === 'Hospital' && isLabRad && noApp && r.approved !== 0 && !r.ndClaimId && (
+          ['891', '919', '899'].includes(r.policyId) ||
+          ((r.policyId === '1002' || r.policyId === '1027') && r.beneficiaryCategory === 'CAT B') ||
+          (r.clientId === '473' && (r.beneficiaryCategory === 'CAT D' || r.beneficiaryCategory === 'CAT C')) ||
+          (r.clientId === '430' && (r.beneficiaryCategory === 'CAT A' || r.beneficiaryCategory === 'CAT B')) ||
+          (r.clientId === '459' && r.beneficiaryCategory === 'CAT B') ||
+          (r.clientId === '391' && r.beneficiaryCategory === 'CAT B') ||
+          (r.clientId === '356' && !hasText(r.beneficiaryCategory, 'CAT A')) ||
+          (['260', '405', '422', '923'].includes(r.clientId) && !hasText(r.beneficiaryCategory, 'VIP')) ||
+          (r.clientId === '341' && !hasText(r.beneficiaryCategory, 'VIP') && !hasText(r.beneficiaryCategory, 'CAT A')) ||
+          sets.labRadExceptErClients.has(r.clientId)
+        )
+      ) {
+        flags.push('Lab/Rad Not covered EXCEPT ER');
+      }
+
+      // DK: Physiotherapy App. Check
+      if (hasText(r.serviceName, 'Phs') && r.approved !== 0 && noApp) {
+        flags.push('Physiotherapy Approval Needed');
+      } else if (hasText(r.serviceName, 'Phs-Srv') && r.clientId === '242' && r.approved > 200) {
+        flags.push('Session limit 200');
+      }
+
+      // DL: MATCH/MCIT/Degla LAB and Rad
+      if (r.provType === 'Hospital' && isLabRad && noApp && r.approved !== 0 && ['212', '242', '243'].includes(r.clientId)) {
+        flags.push('Not Covered');
+      }
+
+      // DM: Invalid Network Detection
+      if (hasText(r.providerMemo, 'Provider is not registered in your medical network')) {
+        if (r.clientId === '232' && r.providerId === '2820') {
+          flags.push('NBE Club is valid in MIH');
+        } else {
+          flags.push(`${r.clientName} member / Not Registered in ${r.providerName}`);
+        }
+      } else if ((r.providerId === '1683' || r.providerId === '3197') && r.policyId === '532' && r.beneficiaryCategory !== 'CAT A' && r.approved !== 0) {
+        flags.push('MPH not allowed for this provider');
+      }
+
+      // DN: AFAQ vs SGH/Andalusia
+      if (r.clientId === '341' && r.providerId === '104244' && r.approved !== 0 && noApp) {
+        flags.push('AFAQ not covered in SGH');
+      } else if (r.clientId === '341' && ['2908', '4107', '2670'].includes(r.providerId) && r.approved !== 0 && noApp) {
+        flags.push('AFAQ needs approval in Andalusia');
+      }
+
+      // DO: Debit Detection
+      if (r.debitValue !== 0) {
+        if (['127', '158', '261'].includes(r.clientId)) {
+          flags.push('NBE Debit Amount!');
+        } else if (!hasText(r.memberMemo, 'exceeding')) {
+          flags.push('Debit Amount Detected');
+        }
+      }
+
+      // DP: Check Flags
+      if (r.original !== 0 && r.claimed < r.original && r.approved !== 0) {
+        if (r.discountAmnt !== 0 && r.discountFlag === 'No') {
+          flags.push('Check Disc.Flag');
+        } else if (r.copayAmnt !== 0 && r.coFlag === 'No') {
+          flags.push('Check Co.Flag');
+        }
+      }
+
+      // DQ: Pharmaceutical & Excluded Cons.
+      if (hasText(r.actName, 'pharmaceutical')) {
+        flags.push('Check Pharmaceutical');
+      } else if (
+        r.approved === 0 &&
+        ['Ex-HosCli', 'Ex-PvtCli', 'Opt-Srv\\VAT'].includes(r.serviceName) &&
+        !sets.excludedOpIcd.has(r.icdCode) &&
+        r.providerMemo === 'The selected ICD is excluded'
+      ) {
+        flags.push('No Exclusion for Consultation');
+      }
+
+      // DR: Net vs Gross
+      if (r.totalGross - r.providerDueNd < 0) {
+        flags.push('Net Greater than Gross!!');
+      }
+
+      r.flags = flags;
+      r.summary = flags.join('  -  ');
+    }
+
+    return { rows, sets, error: null };
+  }
+
+  function parseEdiCsv(csvText) {
+    const rawRows = parseCSV(csvText);
+    if (rawRows.length < 2) return { map: {}, total: 0, rowCount: 0, error: 'EDI CSV is empty.' };
+
+    const headers = rawRows[0].map(h => String(h).trim().toLowerCase());
+    let codeIdx = headers.findIndex(h => h === 'claim_code' || h === 'claimcode' || h === 'claim code');
+    let amountIdx = headers.findIndex(h => h === 'claim_amount' || h === 'claimed' || h === 'amount' || h === 'claimed_amount');
+
+    // Fallback to standard EDI csv columns B (1) and K (10)
+    if (codeIdx === -1) codeIdx = 1;
+    if (amountIdx === -1) amountIdx = 10;
+
+    const map = {};
+    let total = 0;
+    let count = 0;
+    for (let i = 1; i < rawRows.length; i++) {
+      const r = rawRows[i];
+      const code = String(r[codeIdx] || '').trim();
+      const amt = num(r[amountIdx]);
+      if (code) {
+        map[code] = (map[code] || 0) + amt;
+        total += amt;
+        count++;
+      }
+    }
+    return { map, total, rowCount: count, error: null };
+  }
+
+  global.ValidationEngine = {
+    parseCSV,
+    validateBatch,
+    parseEdiCsv,
+  };
+})(window);
+
+</script>
+  <script>
+(function () {
+  const state = {
+    fileName: '',
+    rows: [],
+    sets: null,
+    activeTab: 'summary',
+    edi: {
+      loaded: false,
+      fileName: '',
+      map: {},
+      total: 0,
+      rowCount: 0,
+    },
+    claimedAmounts: JSON.parse(localStorage.getItem('batch_claimed_amounts') || '{}'),
+    filters: {
+      batchId: 'ALL',
+      provider: 'ALL',
+      processor: 'ALL',
+      service: 'ALL',
+      batchType: 'ALL',
+      search: '',
+      issuesOnly: true,
+      deductionsOnly: true,
+      doubleActsOnly: true,
+      diffNonZeroOnly: true,
+    }
+  };
+
+  const els = {
+    dropzoneWrap: document.getElementById('dropzone-wrap'),
+    dropzone: document.getElementById('dropzone'),
+    fileInput: document.getElementById('file-input'),
+    ediInput: document.getElementById('edi-input'),
+    loadSampleBtn: document.getElementById('load-sample-btn'),
+    newBatchBtn: document.getElementById('new-batch-btn'),
+    filePill: document.getElementById('file-pill'),
+    fileNameLabel: document.getElementById('file-name-label'),
+    workspace: document.getElementById('workspace'),
+    statusBar: document.getElementById('status-bar'),
+    kpiGrid: document.getElementById('kpi-grid'),
+    tabs: document.getElementById('tabs'),
+    filterBar: document.getElementById('filter-bar'),
+    tabContent: document.getElementById('tab-content'),
+    toast: document.getElementById('toast'),
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1800);
+  }
+
+  function fmtNum(n, decimals = 2) {
+    if (n === null || n === undefined || Number.isNaN(n)) return '0';
+    return Number(n).toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+  }
+
+  function fmtInt(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function claimCodeButton(code) {
+    if (!code) return '<span class="badge badge-neutral">—</span>';
+    return `<button type="button" class="claim-copy" data-copy="${esc(code)}" title="Click to copy Claim Code">
+      <span>${esc(code)}</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>`;
+  }
+
+  async function copyToClipboard(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    if (btn) {
+      btn.classList.add('copied');
+      setTimeout(() => btn.classList.remove('copied'), 900);
+    }
+    showToast(`Copied ${text}`);
+  }
+
+  function loadBatchText(text, fileName) {
+    const res = window.ValidationEngine.validateBatch(text, window.LOOKUP_DATA);
+    if (res.error) {
+      showToast(res.error);
+      return;
+    }
+    state.fileName = fileName;
+    state.rows = res.rows;
+    state.sets = res.sets;
+    state.filters.batchId = 'ALL';
+    state.filters.provider = 'ALL';
+    state.filters.processor = 'ALL';
+    state.filters.service = 'ALL';
+    state.filters.batchType = 'ALL';
+    state.filters.search = '';
+
+    els.dropzoneWrap.classList.add('hidden');
+    els.workspace.classList.remove('hidden');
+    els.filePill.classList.remove('hidden');
+    els.newBatchBtn.classList.remove('hidden');
+    els.fileNameLabel.textContent = `${fileName} (${fmtInt(res.rows.length)} acts)`;
+
+    renderAll();
+    showToast(`Validated ${fmtInt(res.rows.length)} acts from ${fileName}`);
+  }
+
+  function handleBatchFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => loadBatchText(e.target.result, file.name);
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function handleEdiFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const res = window.ValidationEngine.parseEdiCsv(e.target.result);
+      if (res.error) {
+        showToast(res.error);
+        return;
+      }
+      state.edi = {
+        loaded: true,
+        fileName: file.name,
+        map: res.map,
+        total: res.total,
+        rowCount: res.rowCount,
+      };
+      renderAll();
+      showToast(`Loaded EDI CSV: ${file.name} (${fmtInt(res.rowCount)} rows)`);
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function getFilteredRows() {
+    const f = state.filters;
+    const q = f.search.trim().toLowerCase();
+    return state.rows.filter(r => {
+      if (f.batchId !== 'ALL' && r.batchId !== f.batchId) return false;
+      if (f.provider !== 'ALL' && r.providerName !== f.provider) return false;
+      if (f.processor !== 'ALL' && r.processorName !== f.processor) return false;
+      if (f.service !== 'ALL' && r.serviceName !== f.service) return false;
+      if (f.batchType !== 'ALL' && r.batchType !== f.batchType) return false;
+      if (q) {
+        const hay = `${r.claimCode} ${r.memberName} ${r.providerName} ${r.serviceName} ${r.actName} ${r.summary} ${r.providerMemo} ${r.processorName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function computeDoubleActs(rows) {
+    const groups = new Map();
+    for (const r of rows) {
+      const key = `${r.claimCode}|||${r.actName}|||${r.processorName}`;
+      let g = groups.get(key);
+      if (!g) {
+        g = {
+          claimCode: r.claimCode,
+          actName: r.actName,
+          processorName: r.processorName,
+          count: 0,
+          maxApproved: -Infinity,
+          minApproved: Infinity,
+        };
+        groups.set(key, g);
+      }
+      g.count++;
+      if (r.approved > g.maxApproved) g.maxApproved = r.approved;
+      if (r.approved < g.minApproved) g.minApproved = r.approved;
+    }
+    const list = [];
+    for (const g of groups.values()) {
+      g.isDoubleAct = g.count > 1 && g.minApproved !== 0;
+      list.push(g);
+    }
+    return list;
+  }
+
+  function computeDeductionReport(rows) {
+    const groups = new Map();
+    for (const r of rows) {
+      const key = `${r.batchId}|||${r.providerName}`;
+      let g = groups.get(key);
+      if (!g) {
+        g = {
+          batchId: r.batchId,
+          providerName: r.providerName,
+          totalGross: 0,
+          approvedValue: 0,
+          cutoffDeduction: 0,
+          acts: 0,
+        };
+        groups.set(key, g);
+      }
+      g.totalGross += r.totalGross;
+      g.approvedValue += r.approved;
+      if (r.providerMemo.toLowerCase().includes('90 days')) {
+        g.cutoffDeduction += r.deductionPerAct;
+      }
+      g.acts++;
+    }
+    return Array.from(groups.values()).map(g => {
+      const deductions = g.totalGross - g.approvedValue;
+      const pct = g.totalGross ? (deductions / g.totalGross) * 100 : 0;
+      const cutoffPct = g.totalGross ? (g.cutoffDeduction / g.totalGross) * 100 : 0;
+      const claimed = state.claimedAmounts[g.batchId] !== undefined ? Number(state.claimedAmounts[g.batchId]) : null;
+      const diff = claimed !== null ? g.totalGross - claimed : null;
+      const isPendingReport = state.sets.pendingReportNames.has(g.providerName);
+      const isSuspicious = state.sets.suspiciousProviders.has(g.providerName);
+      return { ...g, deductions, pct, cutoffPct, claimed, diff, isPendingReport, isSuspicious };
+    });
+  }
+
+  function computeDifference(rows) {
+    const groups = new Map();
+    for (const r of rows) {
+      if (!r.claimCode) continue;
+      let g = groups.get(r.claimCode);
+      if (!g) {
+        g = {
+          no: r.afterDash,
+          claimCode: r.claimCode,
+          grossByProcessor: 0,
+        };
+        groups.set(r.claimCode, g);
+      }
+      g.grossByProcessor += r.totalGross;
+    }
+    const list = Array.from(groups.values()).sort((a, b) => a.no - b.no);
+    return list.map(g => {
+      const claimedByEdi = state.edi.loaded ? (state.edi.map[g.claimCode] || 0) : null;
+      const difference = claimedByEdi !== null ? +(g.grossByProcessor - claimedByEdi).toFixed(2) : null;
+      return { ...g, claimedByEdi, difference };
+    });
+  }
+
+  function renderStatusAndKpis(filtered) {
+    const activeCount = filtered.filter(r => r.isActive).length;
+    const isGood = filtered.length > 0 && filtered[0].batchId && (filtered[0].gender === 'Male' || filtered[0].gender === 'Female');
+    const providers = [...new Set(filtered.map(r => r.providerName).filter(Boolean))];
+    const providerComments = providers
+      .map(p => ({ p, c: state.sets.providerComments[p] }))
+      .filter(x => x.c);
+
+    els.statusBar.innerHTML = `
+      <div class="status-left">
+        <span class="badge ${isGood ? 'badge-success' : 'badge-warning'}">
+          ${isGood ? 'You Are Good To Validate' : 'Check Batch Headers'} — ${fmtInt(activeCount)} Acts
+        </span>
+        <span class="badge badge-neutral">${fmtInt(new Set(filtered.map(r => r.claimCode)).size)} Unique Claims</span>
+        ${providerComments.map(x => `<span class="provider-note" title="${esc(x.p)}">${esc(x.p)}: ${esc(x.c)}</span>`).join('')}
+      </div>
+      <div class="status-right">
+        <button type="button" class="btn btn-sm" id="export-tab-btn">Export Current Tab CSV</button>
+      </div>
+    `;
+
+    const totalGross = filtered.reduce((s, r) => s + r.totalGross, 0);
+    const totalApproved = filtered.reduce((s, r) => s + r.approved, 0);
+    const totalDed = totalGross - totalApproved;
+    const issueRows = filtered.filter(r => r.flags.length > 0).length;
+    const doubleActCount = computeDoubleActs(filtered).filter(d => d.isDoubleAct).length;
+
+    els.kpiGrid.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Total Gross</div>
+        <div class="kpi-value">${fmtNum(totalGross)}</div>
+        <div class="kpi-sub">${fmtInt(filtered.length)} acts shown</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Approved Value</div>
+        <div class="kpi-value">${fmtNum(totalApproved)}</div>
+        <div class="kpi-sub">${totalGross ? fmtNum((totalApproved / totalGross) * 100, 1) : '0.0'}% approved</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Deductions</div>
+        <div class="kpi-value">${fmtNum(totalDed)}</div>
+        <div class="kpi-sub">${totalGross ? fmtNum((totalDed / totalGross) * 100, 1) : '0.0'}% deducted</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Validation Flags</div>
+        <div class="kpi-value" style="color: ${issueRows ? 'var(--danger)' : 'var(--success)'}">${fmtInt(issueRows)}</div>
+        <div class="kpi-sub">${issueRows ? 'Acts needing review' : 'No issues detected'}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Double Acts</div>
+        <div class="kpi-value" style="color: ${doubleActCount ? 'var(--warning)' : 'var(--success)'}">${fmtInt(doubleActCount)}</div>
+        <div class="kpi-sub">Duplicate approved acts</div>
+      </div>
+    `;
+
+    document.getElementById('export-tab-btn').addEventListener('click', () => exportCurrentTab(filtered));
+  }
+
+  function renderTabs(filtered) {
+    const issueCount = filtered.filter(r => r.flags.length > 0).length;
+    const dedReportCount = computeDeductionReport(filtered).length;
+    const dedNotesCount = filtered.filter(r => r.deductionPerAct !== 0).length;
+    const doubleActCount = computeDoubleActs(filtered).filter(d => d.isDoubleAct).length;
+    const diffList = computeDifference(filtered);
+    const diffCount = state.edi.loaded ? diffList.filter(d => Math.abs(d.difference) > 0.001).length : diffList.length;
+
+    const tabDefs = [
+      { id: 'summary', label: 'Summary', count: issueCount },
+      { id: 'deduction', label: 'Deduction & Reporting', count: dedReportCount },
+      { id: 'notes', label: 'Deduction Notes', count: dedNotesCount },
+      { id: 'double_act', label: 'Double Act', count: doubleActCount },
+      { id: 'difference', label: 'Difference', count: diffCount },
+    ];
+
+    els.tabs.innerHTML = tabDefs.map(t => `
+      <button type="button" class="tab-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
+        <span>${t.label}</span>
+        <span class="tab-count">${fmtInt(t.count)}</span>
+      </button>
+    `).join('');
+  }
+
+  function renderFilters() {
+    const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort();
+    const batches = uniq(state.rows.map(r => r.batchId));
+    const providers = uniq(state.rows.map(r => r.providerName));
+    const processors = uniq(state.rows.map(r => r.processorName));
+    const services = uniq(state.rows.map(r => r.serviceName));
+    const batchTypes = uniq(state.rows.map(r => r.batchType));
+
+    const opt = (list, val, label) => `
+      <select class="select" data-filter="${label}">
+        <option value="ALL">All (${list.length})</option>
+        ${list.map(x => `<option value="${esc(x)}" ${val === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}
+      </select>`;
+
+    let extraToggle = '';
+    if (state.activeTab === 'summary') {
+      extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-issues" ${state.filters.issuesOnly ? 'checked' : ''}> Issues Only</label>`;
+    } else if (state.activeTab === 'notes') {
+      extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-deductions" ${state.filters.deductionsOnly ? 'checked' : ''}> With Deductions Only</label>`;
+    } else if (state.activeTab === 'double_act') {
+      extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-double" ${state.filters.doubleActsOnly ? 'checked' : ''}> Double Acts Only</label>`;
+    } else if (state.activeTab === 'difference' && state.edi.loaded) {
+      extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-diff" ${state.filters.diffNonZeroOnly ? 'checked' : ''}> Non-Zero Differences Only</label>`;
+    }
+
+    els.filterBar.innerHTML = `
+      <div class="filter-group">
+        <label>Search</label>
+        <input type="search" id="search-box" class="input search-input" placeholder="Claim code, member, memo, flag... (/)" value="${esc(state.filters.search)}" />
+      </div>
+      <div class="filter-group"><label>Batch</label>${opt(batches, state.filters.batchId, 'batchId')}</div>
+      <div class="filter-group"><label>Provider</label>${opt(providers, state.filters.provider, 'provider')}</div>
+      <div class="filter-group"><label>Processor</label>${opt(processors, state.filters.processor, 'processor')}</div>
+      <div class="filter-group"><label>Service</label>${opt(services, state.filters.service, 'service')}</div>
+      ${state.activeTab === 'deduction' ? `<div class="filter-group"><label>Type</label>${opt(batchTypes, state.filters.batchType, 'batchType')}</div>` : ''}
+      ${extraToggle}
+      <button type="button" class="btn btn-sm" id="reset-filters-btn">Reset</button>
+    `;
+
+    document.getElementById('search-box').addEventListener('input', (e) => {
+      state.filters.search = e.target.value;
+      renderBodyOnly();
+    });
+    els.filterBar.querySelectorAll('select[data-filter]').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        state.filters[sel.dataset.filter] = e.target.value;
+        renderAll();
+      });
+    });
+    const bindToggle = (id, key) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', (e) => { state.filters[key] = e.target.checked; renderBodyOnly(); });
+    };
+    bindToggle('toggle-issues', 'issuesOnly');
+    bindToggle('toggle-deductions', 'deductionsOnly');
+    bindToggle('toggle-double', 'doubleActsOnly');
+    bindToggle('toggle-diff', 'diffNonZeroOnly');
+
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      state.filters.batchId = 'ALL';
+      state.filters.provider = 'ALL';
+      state.filters.processor = 'ALL';
+      state.filters.service = 'ALL';
+      state.filters.batchType = 'ALL';
+      state.filters.search = '';
+      renderAll();
+    });
+  }
+
+  function renderSummaryTab(filtered) {
+    const list = state.filters.issuesOnly ? filtered.filter(r => r.flags.length > 0) : filtered;
+    if (!list.length) {
+      return `<div class="panel"><div class="empty-state">${state.filters.issuesOnly ? 'No validation issues found for the current filter. Uncheck "Issues Only" to view all acts.' : 'No matching acts.'}</div></div>`;
+    }
+    return `
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Validation Summary (${fmtInt(list.length)} rows)</h3>
+          <span class="brand-sub">Click any Claim Code to copy it to clipboard</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Claim Code</th>
+                <th>Validation Summary</th>
+                <th>Service</th>
+                <th>Act Name</th>
+                <th>Processor</th>
+                <th>Provider Memo</th>
+                <th>Client Name</th>
+                <th class="num">Gross</th>
+                <th class="num">Approved</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.slice(0, 1000).map(r => `
+                <tr class="${r.flags.length ? 'row-alert' : ''}">
+                  <td>${claimCodeButton(r.claimCode)}</td>
+                  <td>${r.flags.length ? r.flags.map(f => `<span class="flag-chip">${esc(f)}</span>`).join('') : '<span class="flag-chip ok">OK</span>'}</td>
+                  <td>${esc(r.serviceName)}</td>
+                  <td class="memo-text">${esc(r.actName)}</td>
+                  <td>${esc(r.processorName)}</td>
+                  <td class="memo-text">${esc(r.providerMemo)}</td>
+                  <td>${esc(r.clientName)}</td>
+                  <td class="num">${fmtNum(r.totalGross)}</td>
+                  <td class="num">${fmtNum(r.approved)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDeductionTab(filtered) {
+    const report = computeDeductionReport(filtered);
+    if (!report.length) {
+      return `<div class="panel"><div class="empty-state">No batches match the current filters.</div></div>`;
+    }
+    return `
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Deduction & Reporting (${fmtInt(report.length)} batch-provider groups)</h3>
+          <span class="brand-sub">Enter Claimed Amount to calculate Difference automatically</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch ID</th>
+                <th>Provider Name</th>
+                <th class="num">Total Gross</th>
+                <th class="num">Approved Value</th>
+                <th class="num">Deductions</th>
+                <th class="num">Percentage</th>
+                <th class="num">Cut-off %</th>
+                <th class="num">Claimed Amount</th>
+                <th class="num">Difference</th>
+                <th>Pending Report</th>
+                <th>Suspicious (SIU)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${report.map(g => `
+                <tr>
+                  <td><strong>${esc(g.batchId)}</strong></td>
+                  <td>${esc(g.providerName)}</td>
+                  <td class="num">${fmtNum(g.totalGross)}</td>
+                  <td class="num">${fmtNum(g.approvedValue)}</td>
+                  <td class="num">${fmtNum(g.deductions)}</td>
+                  <td class="num">${fmtNum(g.pct, 2)}%</td>
+                  <td class="num">${fmtNum(g.cutoffPct, 2)}%</td>
+                  <td class="num">
+                    <input type="number" step="0.01" class="editable-num claimed-input" data-batch="${esc(g.batchId)}" value="${g.claimed !== null ? g.claimed : ''}" placeholder="0.00" />
+                  </td>
+                  <td class="num" id="diff-cell-${esc(g.batchId)}">${g.diff !== null ? fmtNum(g.diff) : '—'}</td>
+                  <td>${g.isPendingReport ? '<span class="badge badge-warning">Pending Report</span>' : '—'}</td>
+                  <td>${g.isSuspicious ? '<span class="badge badge-danger">Set as Pending & Inform SIU!</span>' : '—'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNotesTab(filtered) {
+    const list = state.filters.deductionsOnly ? filtered.filter(r => r.deductionPerAct !== 0) : filtered;
+    if (!list.length) {
+      return `<div class="panel"><div class="empty-state">No deduction notes found for the current filter.</div></div>`;
+    }
+    return `
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Deduction Notes (${fmtInt(list.length)} acts)</h3>
+          <span class="brand-sub">Click any Claim Code to copy it to clipboard</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">Deduction / Act</th>
+                <th>Claim Code</th>
+                <th>Provider Memo</th>
+                <th>Member Memo</th>
+                <th>Service</th>
+                <th>Service Act Name</th>
+                <th class="num">Total Gross</th>
+                <th class="num">Approved</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.slice(0, 1000).map(r => `
+                <tr>
+                  <td class="num"><strong>${fmtNum(r.deductionPerAct)}</strong></td>
+                  <td>${claimCodeButton(r.claimCode)}</td>
+                  <td class="memo-text">${esc(r.providerMemo)}</td>
+                  <td class="memo-text">${esc(r.memberMemo)}</td>
+                  <td>${esc(r.serviceName)}</td>
+                  <td class="memo-text">${esc(r.actName)}</td>
+                  <td class="num">${fmtNum(r.totalGross)}</td>
+                  <td class="num">${fmtNum(r.approved)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDoubleActTab(filtered) {
+    const all = computeDoubleActs(filtered);
+    const list = state.filters.doubleActsOnly ? all.filter(d => d.isDoubleAct) : all;
+    const totalDouble = all.filter(d => d.isDoubleAct).length;
+
+    return `
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Double Act Detection — <span class="badge ${totalDouble ? 'badge-warning' : 'badge-success'}">${fmtInt(totalDouble)} Double Act</span></h3>
+          <span class="brand-sub">Grouped by Claim Code + Service Act Name + Processor</span>
+        </div>
+        ${!list.length ? `<div class="empty-state">${state.filters.doubleActsOnly ? 'No Double Acts detected! Uncheck "Double Acts Only" to inspect all grouped acts.' : 'No rows.'}</div>` : `
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Claim Code</th>
+                <th>Service Act Name</th>
+                <th>Processor</th>
+                <th class="num">Count</th>
+                <th class="num">Max Approved</th>
+                <th class="num">Min Approved</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.slice(0, 1000).map(d => `
+                <tr class="${d.isDoubleAct ? 'row-alert' : ''}">
+                  <td>${claimCodeButton(d.claimCode)}</td>
+                  <td class="memo-text">${esc(d.actName)}</td>
+                  <td>${esc(d.processorName)}</td>
+                  <td class="num">${fmtInt(d.count)}</td>
+                  <td class="num">${fmtNum(d.maxApproved)}</td>
+                  <td class="num">${fmtNum(d.minApproved)}</td>
+                  <td>${d.isDoubleAct ? '<span class="flag-chip warn">Double Act</span>' : '<span class="badge badge-neutral">OK</span>'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`}
+      </div>
+    `;
+  }
+
+  function renderDifferenceTab(filtered) {
+    const all = computeDifference(filtered);
+    const list = (state.edi.loaded && state.filters.diffNonZeroOnly)
+      ? all.filter(d => Math.abs(d.difference) > 0.001)
+      : all;
+
+    const totalGross = all.reduce((s, d) => s + d.grossByProcessor, 0);
+    const totalEdi = state.edi.loaded ? state.edi.total : 0;
+    const totalDiff = state.edi.loaded ? totalGross - totalEdi : 0;
+
+    return `
+      <div class="panel">
+        <div class="edi-banner ${state.edi.loaded ? 'loaded' : ''}" id="edi-drop-banner">
+          <div>
+            <strong>${state.edi.loaded ? `EDI CSV Loaded: ${esc(state.edi.fileName)} (${fmtInt(state.edi.rowCount)} rows)` : 'EDI CSV Needed for Difference Check'}</strong>
+            <div class="brand-sub">${state.edi.loaded ? 'You can upload a new EDI CSV anytime to replace it.' : 'Click "Give EDI CSV" or drag & drop your EDI CSV file here to compare Claimed by EDI vs Gross by Processor.'}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div class="edi-totals">
+              <span>Gross by Processor: <strong>${fmtNum(totalGross)}</strong></span>
+              <span>Claimed by EDI: <strong>${state.edi.loaded ? fmtNum(totalEdi) : '—'}</strong></span>
+              <span>Difference: <strong style="color:${Math.abs(totalDiff) > 0.01 ? 'var(--danger)' : 'var(--success)'}">${state.edi.loaded ? fmtNum(totalDiff) : '—'}</strong></span>
+            </div>
+            <button type="button" class="btn btn-primary" id="give-edi-btn">
+              ${state.edi.loaded ? 'Replace EDI CSV' : 'Give EDI CSV'}
+            </button>
+          </div>
+        </div>
+        ${!list.length ? `<div class="empty-state">No claim differences found! Uncheck "Non-Zero Differences Only" to see all claims.</div>` : `
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">No.</th>
+                <th>Claim Code</th>
+                <th class="num">Gross by Processor</th>
+                <th class="num">Claimed by EDI</th>
+                <th class="num">Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.slice(0, 1500).map(d => {
+                const hasDiff = d.difference !== null && Math.abs(d.difference) > 0.001;
+                return `
+                  <tr class="${hasDiff ? 'row-alert' : ''}">
+                    <td class="num">${fmtInt(d.no)}</td>
+                    <td>${claimCodeButton(d.claimCode)}</td>
+                    <td class="num">${fmtNum(d.grossByProcessor)}</td>
+                    <td class="num">${d.claimedByEdi !== null ? fmtNum(d.claimedByEdi) : '—'}</td>
+                    <td class="num" style="font-weight:700;color:${hasDiff ? 'var(--danger)' : 'inherit'}">${d.difference !== null ? fmtNum(d.difference) : '—'}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`}
+      </div>
+    `;
+  }
+
+  function renderBodyOnly() {
+    const filtered = getFilteredRows();
+    renderStatusAndKpis(filtered);
+    renderTabs(filtered);
+
+    let html = '';
+    if (state.activeTab === 'summary') html = renderSummaryTab(filtered);
+    else if (state.activeTab === 'deduction') html = renderDeductionTab(filtered);
+    else if (state.activeTab === 'notes') html = renderNotesTab(filtered);
+    else if (state.activeTab === 'double_act') html = renderDoubleActTab(filtered);
+    else if (state.activeTab === 'difference') html = renderDifferenceTab(filtered);
+
+    els.tabContent.innerHTML = html;
+
+    // Bind Claimed Amount inputs in Deduction tab
+    els.tabContent.querySelectorAll('.claimed-input').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const batchId = inp.dataset.batch;
+        const val = inp.value;
+        if (val === '') delete state.claimedAmounts[batchId];
+        else state.claimedAmounts[batchId] = parseFloat(val);
+        localStorage.setItem('batch_claimed_amounts', JSON.stringify(state.claimedAmounts));
+
+        const report = computeDeductionReport(filtered).find(x => x.batchId === batchId);
+        const cell = document.getElementById(`diff-cell-${batchId}`);
+        if (cell && report) {
+          cell.textContent = report.diff !== null ? fmtNum(report.diff) : '—';
+        }
+      });
+    });
+
+    // Bind Give EDI CSV button & drop
+    const ediBtn = document.getElementById('give-edi-btn');
+    if (ediBtn) ediBtn.addEventListener('click', () => els.ediInput.click());
+    const ediBanner = document.getElementById('edi-drop-banner');
+    if (ediBanner) {
+      ediBanner.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); });
+      ediBanner.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer.files[0]) handleEdiFile(e.dataTransfer.files[0]);
+      });
+    }
+  }
+
+  function renderAll() {
+    renderFilters();
+    renderBodyOnly();
+  }
+
+  function exportCurrentTab(filtered) {
+    let headers = [];
+    let data = [];
+    if (state.activeTab === 'summary') {
+      const list = state.filters.issuesOnly ? filtered.filter(r => r.flags.length > 0) : filtered;
+      headers = ['Claimcode', 'Validation Summary', 'Service', 'Act Name', 'Processor', 'Provider Memo', 'Client Name', 'Total Gross', 'Approved'];
+      data = list.map(r => [r.claimCode, r.summary, r.serviceName, r.actName, r.processorName, r.providerMemo, r.clientName, r.totalGross, r.approved]);
+    } else if (state.activeTab === 'deduction') {
+      const list = computeDeductionReport(filtered);
+      headers = ['Batchid', 'Provider Name', 'Total Gross', 'Approved Value', 'Deductions', 'Percentage', 'Cut-off %', 'Claimed Amount', 'Difference', 'Pending Report', 'Suspicious'];
+      data = list.map(g => [g.batchId, g.providerName, g.totalGross, g.approvedValue, g.deductions, g.pct.toFixed(2) + '%', g.cutoffPct.toFixed(2) + '%', g.claimed ?? '', g.diff ?? '', g.isPendingReport ? 'Pending Report' : '', g.isSuspicious ? 'Set as Pending & Inform SIU!' : '']);
+    } else if (state.activeTab === 'notes') {
+      const list = state.filters.deductionsOnly ? filtered.filter(r => r.deductionPerAct !== 0) : filtered;
+      headers = ['Deduction per Act', 'Claimcode', 'Provider Memo', 'Member Memo', 'Service', 'Service Act Name', 'Total Gross', 'Approved'];
+      data = list.map(r => [r.deductionPerAct, r.claimCode, r.providerMemo, r.memberMemo, r.serviceName, r.actName, r.totalGross, r.approved]);
+    } else if (state.activeTab === 'double_act') {
+      const all = computeDoubleActs(filtered);
+      const list = state.filters.doubleActsOnly ? all.filter(d => d.isDoubleAct) : all;
+      headers = ['Claimcode', 'Service Act Name', 'Processor', 'Count', 'Max Approved', 'Min Approved', 'Status'];
+      data = list.map(d => [d.claimCode, d.actName, d.processorName, d.count, d.maxApproved, d.minApproved, d.isDoubleAct ? 'Double Act' : 'OK']);
+    } else if (state.activeTab === 'difference') {
+      const all = computeDifference(filtered);
+      const list = (state.edi.loaded && state.filters.diffNonZeroOnly) ? all.filter(d => Math.abs(d.difference) > 0.001) : all;
+      headers = ['No.', 'Claimcode', 'Gross by Processor', 'Claimed by EDI', 'Difference'];
+      data = list.map(d => [d.no, d.claimCode, d.grossByProcessor, d.claimedByEdi ?? '', d.difference ?? '']);
+    }
+
+    const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = '\uFEFF' + [headers, ...data].map(row => row.map(csvEscape).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${state.activeTab}_${state.fileName || 'export.csv'}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Event listeners
+  els.dropzone.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    els.fileInput.click();
+  });
+  document.getElementById('browse-btn').addEventListener('click', () => els.fileInput.click());
+  els.newBatchBtn.addEventListener('click', () => els.fileInput.click());
+
+  els.fileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) handleBatchFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  els.ediInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) handleEdiFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(ev => {
+    els.dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      els.dropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    els.dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      els.dropzone.classList.remove('dragover');
+    });
+  });
+  els.dropzone.addEventListener('drop', (e) => {
+    if (e.dataTransfer.files[0]) handleBatchFile(e.dataTransfer.files[0]);
+  });
+
+  // Global drag-and-drop when workspace is open
+  document.body.addEventListener('dragover', (e) => e.preventDefault());
+  document.body.addEventListener('drop', (e) => {
+    if (e.target.closest('#edi-drop-banner')) return;
+    e.preventDefault();
+    if (e.dataTransfer.files[0]) handleBatchFile(e.dataTransfer.files[0]);
+  });
+
+  els.loadSampleBtn.addEventListener('click', async () => {
+    if (window.EMBEDDED_SAMPLE_CSV) {
+      loadBatchText(window.EMBEDDED_SAMPLE_CSV, '212751v.csv');
+      return;
+    }
+    try {
+      const resp = await fetch('sample_212751v.csv');
+      if (!resp.ok) throw new Error('Sample not found');
+      const text = await resp.text();
+      loadBatchText(text, '212751v.csv');
+    } catch {
+      showToast('Could not load sample_212751v.csv (open via local server or drag & drop your CSV).');
+    }
+  });
+
+  els.tabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    state.activeTab = btn.dataset.tab;
+    renderAll();
+  });
+
+  document.addEventListener('click', (e) => {
+    const copyBtn = e.target.closest('.claim-copy');
+    if (copyBtn) {
+      copyToClipboard(copyBtn.dataset.copy, copyBtn);
+    }
+  });
+
+  // Keyboard shortcuts: '/' to focus search, 1-5 to switch tabs
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+    if (!state.rows.length) return;
+    if (e.key === '/') {
+      e.preventDefault();
+      const sb = document.getElementById('search-box');
+      if (sb) sb.focus();
+    } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+      const tabIds = ['summary', 'deduction', 'notes', 'double_act', 'difference'];
+      state.activeTab = tabIds[parseInt(e.key, 10) - 1];
+      renderAll();
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
