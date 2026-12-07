@@ -29,7 +29,7 @@
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
   --radius: 10px;
   --radius-sm: 6px;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Tahoma', 'Arial', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -600,8 +600,136 @@ tbody tr.row-alert:hover {
   max-width: 320px;
   white-space: pre-wrap;
   word-break: break-word;
-  direction: auto;
+  unicode-bidi: plaintext;
   font-size: 12.5px;
+}
+
+[dir="auto"] {
+  unicode-bidi: plaintext;
+}
+
+/* Issue Multi-Select Dropdown */
+.issue-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.issue-dropdown-btn {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.issue-dropdown-btn:hover {
+  background: var(--surface-alt);
+}
+
+.issue-dropdown-btn.filtered {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.issue-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 320px;
+  max-width: 420px;
+  max-height: 340px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.issue-dropdown-menu.hidden {
+  display: none;
+}
+
+.issue-dropdown-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 12px;
+}
+
+.issue-dropdown-actions button {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.issue-dropdown-actions button:hover {
+  text-decoration: underline;
+}
+
+.issue-dropdown-list {
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.issue-dropdown-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 12.5px;
+  line-height: 1.35;
+  user-select: none;
+}
+
+.issue-dropdown-item:hover {
+  background: var(--surface-alt);
+}
+
+.issue-dropdown-item input[type="checkbox"] {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.issue-dropdown-label {
+  flex: 1;
+  color: var(--text);
+}
+
+.issue-dropdown-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  background: var(--surface-alt);
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .editable-num {
@@ -1462,6 +1590,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       batchType: 'ALL',
       search: '',
       issuesOnly: true,
+      excludedIssues: new Set(),
       deductionsOnly: true,
       doubleActsOnly: true,
       diffNonZeroOnly: true,
@@ -1514,6 +1643,28 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       .replace(/"/g, '&quot;');
   }
 
+  function decodeCsvBuffer(buffer) {
+    const bytes = new Uint8Array(buffer);
+    if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+      return new TextDecoder('utf-8').decode(buffer);
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+      return new TextDecoder('utf-16le').decode(buffer);
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+      return new TextDecoder('utf-16be').decode(buffer);
+    }
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    } catch {
+      try {
+        return new TextDecoder('windows-1256').decode(buffer);
+      } catch {
+        return new TextDecoder('utf-8').decode(buffer);
+      }
+    }
+  }
+
   function claimCodeButton(code) {
     if (!code) return '<span class="badge badge-neutral">—</span>';
     return `<button type="button" class="claim-copy" data-copy="${esc(code)}" title="Click to copy Claim Code">
@@ -1557,6 +1708,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     state.filters.service = 'ALL';
     state.filters.batchType = 'ALL';
     state.filters.search = '';
+    state.filters.excludedIssues = new Set();
 
     els.dropzoneWrap.classList.add('hidden');
     els.workspace.classList.remove('hidden');
@@ -1571,15 +1723,15 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
   function handleBatchFile(file) {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (e) => loadBatchText(e.target.result, file.name);
-    reader.readAsText(file, 'utf-8');
+    reader.onload = (e) => loadBatchText(decodeCsvBuffer(e.target.result), file.name);
+    reader.readAsArrayBuffer(file);
   }
 
   function handleEdiFile(file) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      const res = window.ValidationEngine.parseEdiCsv(e.target.result);
+      const res = window.ValidationEngine.parseEdiCsv(decodeCsvBuffer(e.target.result));
       if (res.error) {
         showToast(res.error);
         return;
@@ -1594,7 +1746,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       renderAll();
       showToast(`Loaded EDI CSV: ${file.name} (${fmtInt(res.rowCount)} rows)`);
     };
-    reader.readAsText(file, 'utf-8');
+    reader.readAsArrayBuffer(file);
   }
 
   function getFilteredRows() {
@@ -1758,8 +1910,20 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     document.getElementById('export-tab-btn').addEventListener('click', () => exportCurrentTab(filtered));
   }
 
+  function getSummaryRows(filtered) {
+    const excluded = state.filters.excludedIssues;
+    if (state.filters.issuesOnly) {
+      return filtered.filter(r => r.flags.length > 0 && r.flags.some(f => !excluded.has(f)));
+    }
+    if (excluded.size > 0) {
+      return filtered.filter(r => r.flags.length === 0 || r.flags.some(f => !excluded.has(f)));
+    }
+    return filtered;
+  }
+
   function renderTabs(filtered) {
-    const issueCount = filtered.filter(r => r.flags.length > 0).length;
+    const excluded = state.filters.excludedIssues;
+    const issueCount = filtered.filter(r => r.flags.length > 0 && r.flags.some(f => !excluded.has(f))).length;
     const dedReportCount = computeDeductionReport(filtered).length;
     const dedNotesCount = filtered.filter(r => r.deductionPerAct !== 0).length;
     const doubleActCount = computeDoubleActs(filtered).filter(d => d.isDoubleAct).length;
@@ -1796,6 +1960,55 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
         ${list.map(x => `<option value="${esc(x)}" ${val === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}
       </select>`;
 
+    let issueDropdownHtml = '';
+    const issueCounts = new Map();
+    if (state.activeTab === 'summary') {
+      for (const r of state.rows) {
+        for (const f of r.flags) {
+          issueCounts.set(f, (issueCounts.get(f) || 0) + 1);
+        }
+      }
+    }
+    const issueEntries = [...issueCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+    if (state.activeTab === 'summary' && issueEntries.length > 0) {
+      const totalIssues = issueEntries.length;
+      const selectedCount = issueEntries.filter(([f]) => !state.filters.excludedIssues.has(f)).length;
+      const isFiltered = selectedCount < totalIssues;
+      const btnText = isFiltered ? `Issues: ${selectedCount} / ${totalIssues}` : `Issues: All (${totalIssues})`;
+      issueDropdownHtml = `
+        <div class="filter-group">
+          <div class="issue-dropdown" id="issue-dropdown">
+            <button type="button" class="issue-dropdown-btn ${isFiltered ? 'filtered' : ''}" id="issue-dropdown-btn">
+              <span id="issue-dropdown-btn-label">${btnText}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="issue-dropdown-menu hidden" id="issue-dropdown-menu">
+              <div class="issue-dropdown-actions">
+                <span style="color:var(--text-subtle);font-weight:600;">Filter Summary Issues</span>
+                <div>
+                  <button type="button" id="issue-select-all">Select All</button>
+                  <button type="button" id="issue-clear-all">Clear All</button>
+                </div>
+              </div>
+              <div class="issue-dropdown-list">
+                ${issueEntries.map(([flag, count]) => {
+                  const checked = !state.filters.excludedIssues.has(flag);
+                  return `
+                    <label class="issue-dropdown-item">
+                      <input type="checkbox" data-issue-flag="${esc(flag)}" ${checked ? 'checked' : ''} />
+                      <span class="issue-dropdown-label">${esc(flag)}</span>
+                      <span class="issue-dropdown-count">${fmtInt(count)}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     let extraToggle = '';
     if (state.activeTab === 'summary') {
       extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-issues" ${state.filters.issuesOnly ? 'checked' : ''}> Issues Only</label>`;
@@ -1817,6 +2030,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       <div class="filter-group"><label>Processor</label>${opt(processors, state.filters.processor, 'processor')}</div>
       <div class="filter-group"><label>Service</label>${opt(services, state.filters.service, 'service')}</div>
       ${state.activeTab === 'deduction' ? `<div class="filter-group"><label>Type</label>${opt(batchTypes, state.filters.batchType, 'batchType')}</div>` : ''}
+      ${issueDropdownHtml}
       ${extraToggle}
       <button type="button" class="btn btn-sm" id="reset-filters-btn">Reset</button>
     `;
@@ -1831,6 +2045,52 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
         renderAll();
       });
     });
+
+    const issueDropdown = document.getElementById('issue-dropdown');
+    if (issueDropdown) {
+      const btn = document.getElementById('issue-dropdown-btn');
+      const menu = document.getElementById('issue-dropdown-menu');
+      const btnLabel = document.getElementById('issue-dropdown-btn-label');
+
+      const updateIssueButton = () => {
+        const totalIssues = issueEntries.length;
+        const selectedCount = issueEntries.filter(([f]) => !state.filters.excludedIssues.has(f)).length;
+        const isFiltered = selectedCount < totalIssues;
+        btnLabel.textContent = isFiltered ? `Issues: ${selectedCount} / ${totalIssues}` : `Issues: All (${totalIssues})`;
+        btn.classList.toggle('filtered', isFiltered);
+      };
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('hidden');
+      });
+      menu.addEventListener('click', (e) => e.stopPropagation());
+
+      menu.querySelectorAll('input[data-issue-flag]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const flag = cb.dataset.issueFlag;
+          if (e.target.checked) state.filters.excludedIssues.delete(flag);
+          else state.filters.excludedIssues.add(flag);
+          updateIssueButton();
+          renderBodyOnly();
+        });
+      });
+
+      document.getElementById('issue-select-all').addEventListener('click', () => {
+        state.filters.excludedIssues.clear();
+        menu.querySelectorAll('input[data-issue-flag]').forEach(cb => { cb.checked = true; });
+        updateIssueButton();
+        renderBodyOnly();
+      });
+
+      document.getElementById('issue-clear-all').addEventListener('click', () => {
+        issueEntries.forEach(([f]) => state.filters.excludedIssues.add(f));
+        menu.querySelectorAll('input[data-issue-flag]').forEach(cb => { cb.checked = false; });
+        updateIssueButton();
+        renderBodyOnly();
+      });
+    }
+
     const bindToggle = (id, key) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('change', (e) => { state.filters[key] = e.target.checked; renderBodyOnly(); });
@@ -1847,15 +2107,17 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       state.filters.service = 'ALL';
       state.filters.batchType = 'ALL';
       state.filters.search = '';
+      state.filters.excludedIssues = new Set();
       renderAll();
     });
   }
 
   function renderSummaryTab(filtered) {
-    const list = state.filters.issuesOnly ? filtered.filter(r => r.flags.length > 0) : filtered;
+    const list = getSummaryRows(filtered);
     if (!list.length) {
-      return `<div class="panel"><div class="empty-state">${state.filters.issuesOnly ? 'No validation issues found for the current filter. Uncheck "Issues Only" to view all acts.' : 'No matching acts.'}</div></div>`;
+      return `<div class="panel"><div class="empty-state">${state.filters.issuesOnly ? 'No validation issues match the current filter. Adjust the Issues filter or uncheck "Issues Only" to view all acts.' : 'No matching acts.'}</div></div>`;
     }
+    const excluded = state.filters.excludedIssues;
     return `
       <div class="panel">
         <div class="panel-header">
@@ -1881,12 +2143,12 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               ${list.slice(0, 1000).map(r => `
                 <tr class="${r.flags.length ? 'row-alert' : ''}">
                   <td>${claimCodeButton(r.claimCode)}</td>
-                  <td>${r.flags.length ? r.flags.map(f => `<span class="flag-chip">${esc(f)}</span>`).join('') : '<span class="flag-chip ok">OK</span>'}</td>
-                  <td>${esc(r.serviceName)}</td>
-                  <td class="memo-text">${esc(r.actName)}</td>
-                  <td>${esc(r.processorName)}</td>
-                  <td class="memo-text">${esc(r.providerMemo)}</td>
-                  <td>${esc(r.clientName)}</td>
+                  <td>${r.flags.length ? r.flags.map(f => `<span class="flag-chip ${excluded.has(f) ? 'warn' : ''}" style="${excluded.has(f) ? 'opacity:0.45;' : ''}">${esc(f)}</span>`).join('') : '<span class="flag-chip ok">OK</span>'}</td>
+                  <td dir="auto">${esc(r.serviceName)}</td>
+                  <td class="memo-text" dir="auto">${esc(r.actName)}</td>
+                  <td dir="auto">${esc(r.processorName)}</td>
+                  <td class="memo-text" dir="auto">${esc(r.providerMemo)}</td>
+                  <td dir="auto">${esc(r.clientName)}</td>
                   <td class="num">${fmtNum(r.totalGross)}</td>
                   <td class="num">${fmtNum(r.approved)}</td>
                 </tr>
@@ -2154,7 +2416,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     let headers = [];
     let data = [];
     if (state.activeTab === 'summary') {
-      const list = state.filters.issuesOnly ? filtered.filter(r => r.flags.length > 0) : filtered;
+      const list = getSummaryRows(filtered);
       headers = ['Claimcode', 'Validation Summary', 'Service', 'Act Name', 'Processor', 'Provider Memo', 'Client Name', 'Total Gross', 'Approved'];
       data = list.map(r => [r.claimCode, r.summary, r.serviceName, r.actName, r.processorName, r.providerMemo, r.clientName, r.totalGross, r.approved]);
     } else if (state.activeTab === 'deduction') {
@@ -2253,6 +2515,10 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
   });
 
   document.addEventListener('click', (e) => {
+    const issueMenu = document.getElementById('issue-dropdown-menu');
+    if (issueMenu && !e.target.closest('#issue-dropdown')) {
+      issueMenu.classList.add('hidden');
+    }
     const copyBtn = e.target.closest('.claim-copy');
     if (copyBtn) {
       copyToClipboard(copyBtn.dataset.copy, copyBtn);
