@@ -1911,11 +1911,17 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       }
       g.grossByProcessor += r.totalGross;
     }
-    const list = Array.from(groups.values()).sort((a, b) => a.no - b.no);
-    return list.map(g => {
+    const list = Array.from(groups.values()).map(g => {
       const claimedByEdi = state.edi.loaded ? (state.edi.map[g.claimCode] || 0) : null;
       const difference = claimedByEdi !== null ? +(g.grossByProcessor - claimedByEdi).toFixed(2) : null;
       return { ...g, claimedByEdi, difference };
+    });
+    return list.sort((a, b) => {
+      if (a.difference !== null && b.difference !== null) {
+        const diff = Math.abs(b.difference) - Math.abs(a.difference);
+        if (diff !== 0) return diff;
+      }
+      return a.no - b.no;
     });
   }
 
@@ -2088,10 +2094,6 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     }
 
     els.filterBar.innerHTML = `
-      <div class="filter-group">
-        <label>Search</label>
-        <input type="search" id="search-box" class="input search-input" placeholder="Claim code, member, memo, flag... (/)" value="${esc(state.filters.search)}" />
-      </div>
       <div class="filter-group"><label>Batch</label>${opt(batches, state.filters.batchId, 'batchId')}</div>
       <div class="filter-group"><label>Provider</label>${opt(providers, state.filters.provider, 'provider')}</div>
       <div class="filter-group"><label>Processor</label>${opt(processors, state.filters.processor, 'processor')}</div>
@@ -2102,10 +2104,6 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       <button type="button" class="btn btn-sm" id="reset-filters-btn">Reset</button>
     `;
 
-    document.getElementById('search-box').addEventListener('input', (e) => {
-      state.filters.search = e.target.value;
-      renderBodyOnly();
-    });
     els.filterBar.querySelectorAll('select[data-filter]').forEach(sel => {
       sel.addEventListener('change', (e) => {
         state.filters[sel.dataset.filter] = e.target.value;
