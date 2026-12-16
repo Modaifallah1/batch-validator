@@ -416,10 +416,10 @@ html, body {
 
 /* Filter Bar */
 .filter-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(170px, 1.25fr) minmax(110px, 0.85fr) minmax(140px, 1.2fr) minmax(140px, 1.15fr) minmax(120px, 1fr) 155px 155px auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -431,6 +431,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .filter-group label {
@@ -438,6 +439,7 @@ html, body {
   font-weight: 600;
   color: var(--text-subtle);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .input, .select {
@@ -451,13 +453,24 @@ html, body {
   font-family: inherit;
 }
 
+.filter-group .input,
+.filter-group .select {
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .input:focus, .select:focus {
   outline: 2px solid var(--primary-soft);
   border-color: var(--primary);
 }
 
 .search-input {
-  min-width: 220px;
+  min-width: 0;
 }
 
 .checkbox-label {
@@ -469,6 +482,44 @@ html, body {
   color: var(--text-muted);
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filter-slot-search { grid-column: 1; }
+.filter-slot-batch { grid-column: 2; }
+.filter-slot-provider { grid-column: 3; }
+.filter-slot-processor { grid-column: 4; }
+.filter-slot-service { grid-column: 5; }
+.filter-slot-extra { grid-column: 6; min-width: 0; }
+.filter-slot-toggle { grid-column: 7; min-width: 0; }
+.filter-slot-reset { grid-column: 8; justify-self: end; }
+
+@media (max-width: 1180px) {
+  .filter-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .filter-slot-search,
+  .filter-slot-batch,
+  .filter-slot-provider,
+  .filter-slot-processor,
+  .filter-slot-service,
+  .filter-slot-extra,
+  .filter-slot-toggle,
+  .filter-slot-reset {
+    grid-column: auto;
+    justify-self: stretch;
+  }
+  .filter-slot-reset {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 680px) {
+  .filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Panel & Table */
@@ -612,10 +663,13 @@ tbody tr.row-alert:hover {
 /* Issue Multi-Select Dropdown */
 .issue-dropdown {
   position: relative;
-  display: inline-block;
+  display: block;
+  width: 100%;
+  min-width: 0;
 }
 
 .issue-dropdown-btn {
+  width: 100%;
   height: 32px;
   padding: 0 10px;
   border: 1px solid var(--border-strong);
@@ -626,8 +680,16 @@ tbody tr.row-alert:hover {
   font-family: inherit;
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.issue-dropdown-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -802,6 +864,75 @@ tbody tr.row-alert:hover {
   transform: translateY(0);
 }
 
+/* Pagination */
+.pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination-controls .btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-input {
+  width: 64px;
+  height: 28px;
+  padding: 0 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progress Banner */
+.progress-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  width: 0%;
+  transition: width 0.12s ease;
+}
+
 .hidden {
   display: none !important;
 }
@@ -844,8 +975,18 @@ tbody tr.row-alert:hover {
     </header>
 
     <main class="main">
-      <input type="file" id="file-input" accept=".csv,text/csv" class="hidden" />
+      <input type="file" id="file-input" accept=".csv,text/csv" multiple class="hidden" />
       <input type="file" id="edi-input" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" />
+
+      <div id="loading-banner" class="progress-banner hidden">
+        <div class="progress-header">
+          <span id="loading-label">Reading CSV...</span>
+          <span id="loading-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="loading-fill" class="progress-fill"></div>
+        </div>
+      </div>
 
       <section id="dropzone-wrap" class="dropzone-wrap">
         <div id="dropzone" class="dropzone">
@@ -856,10 +997,10 @@ tbody tr.row-alert:hover {
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
           </div>
-          <h2>Drop your Batch CSV here</h2>
-          <p>Processes instantly in your browser using all validation rules, TOB, ICD, Gender/Age, Cut-Off, and Special Provider tables.</p>
+          <h2>Drop your Batch CSV file(s) here</h2>
+          <p>Processes in your browser — supports multi-batch files, multiple CSVs at once, and 100,000+ rows using all validation rules.</p>
           <div class="dropzone-actions">
-            <button type="button" id="browse-btn" class="btn btn-primary">Choose CSV File</button>
+            <button type="button" id="browse-btn" class="btn btn-primary">Choose CSV File(s)</button>
             <button type="button" id="load-sample-btn" class="btn">Load Sample (212751v.csv)</button>
           </div>
         </div>
@@ -867,15 +1008,15 @@ tbody tr.row-alert:hover {
         <div class="dropzone-hints">
           <div class="hint-card">
             <strong>100% Browser-Based</strong>
-            No server needed — host on GitHub Pages, Netlify, Vercel, or Cloudflare Pages.
+            No server needed — runs privately in your browser with zero external uploads.
           </div>
           <div class="hint-card">
-            <strong>Click-to-Copy Claim Codes</strong>
-            Click any Claim Code badge in any tab to copy it straight to your clipboard.
+            <strong>Multi-Batch &amp; 100k+ Rows</strong>
+            Stream-parses large multi-batch files with paged tables and full CSV export.
           </div>
           <div class="hint-card">
             <strong>Keyboard Shortcuts</strong>
-            Press <code>/</code> to search anywhere, or <code>1</code>–<code>5</code> to switch tabs fast.
+            Press <code>1</code>–<code>5</code> to switch tabs fast and click any Claim Code to copy.
           </div>
         </div>
       </section>
@@ -906,61 +1047,142 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11
   };
 
-  function parseCSV(text) {
-    if (!text) return [];
-    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-    const rows = [];
+  function createCsvStreamParser(onRow) {
     let row = [];
     let field = '';
     let inQuotes = false;
+    let pendingCR = false;
+    let pendingQuote = false;
+    let firstChunk = true;
 
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (inQuotes) {
-        if (ch === '"') {
-          if (text[i + 1] === '"') {
+    const emitRow = () => {
+      for (let i = 0; i < row.length; i++) {
+        if (row[i] !== '') {
+          onRow(row);
+          break;
+        }
+      }
+      row = [];
+    };
+
+    return {
+      feed(chunk) {
+        if (!chunk) return;
+        let pos = 0;
+        const len = chunk.length;
+
+        if (firstChunk) {
+          firstChunk = false;
+          if (chunk.charCodeAt(0) === 0xFEFF) pos = 1;
+        }
+
+        if (pendingCR) {
+          pendingCR = false;
+          if (pos < len && chunk.charCodeAt(pos) === 10) pos++;
+        }
+
+        if (pendingQuote) {
+          pendingQuote = false;
+          if (pos < len && chunk.charCodeAt(pos) === 34) {
             field += '"';
-            i++;
+            pos++;
           } else {
             inQuotes = false;
           }
-        } else {
-          field += ch;
         }
-      } else {
-        if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ',') {
+
+        let cIdx = -2, nIdx = -2, rIdx = -2, qIdx = -2;
+
+        while (pos < len) {
+          if (inQuotes) {
+            if (qIdx < pos) qIdx = chunk.indexOf('"', pos);
+            if (qIdx === -1) {
+              field += pos === 0 ? chunk : chunk.slice(pos);
+              break;
+            }
+            if (qIdx > pos) field += chunk.slice(pos, qIdx);
+            if (qIdx + 1 < len) {
+              if (chunk.charCodeAt(qIdx + 1) === 34) {
+                field += '"';
+                pos = qIdx + 2;
+              } else {
+                inQuotes = false;
+                pos = qIdx + 1;
+              }
+            } else {
+              pendingQuote = true;
+              pos = qIdx + 1;
+            }
+          } else {
+            if (cIdx < pos && cIdx !== -1) cIdx = chunk.indexOf(',', pos);
+            if (nIdx < pos && nIdx !== -1) nIdx = chunk.indexOf('\n', pos);
+            if (rIdx < pos && rIdx !== -1) rIdx = chunk.indexOf('\r', pos);
+            if (qIdx < pos && qIdx !== -1) qIdx = chunk.indexOf('"', pos);
+
+            let hit = len;
+            let type = 0;
+            if (cIdx !== -1 && cIdx < hit) { hit = cIdx; type = 1; }
+            if (nIdx !== -1 && nIdx < hit) { hit = nIdx; type = 2; }
+            if (rIdx !== -1 && rIdx < hit) { hit = rIdx; type = 3; }
+            if (qIdx !== -1 && qIdx < hit) { hit = qIdx; type = 4; }
+
+            if (type === 0) {
+              field += pos === 0 ? chunk : chunk.slice(pos);
+              break;
+            }
+
+            if (hit > pos) {
+              const slice = chunk.slice(pos, hit);
+              field = field.length ? field + slice : slice;
+            }
+
+            if (type === 1) { // ','
+              row.push(field);
+              field = '';
+              pos = hit + 1;
+            } else if (type === 2) { // '\n'
+              row.push(field);
+              field = '';
+              emitRow();
+              pos = hit + 1;
+            } else if (type === 3) { // '\r'
+              row.push(field);
+              field = '';
+              emitRow();
+              if (hit + 1 < len) {
+                pos = chunk.charCodeAt(hit + 1) === 10 ? hit + 2 : hit + 1;
+              } else {
+                pendingCR = true;
+                pos = hit + 1;
+              }
+            } else { // '"'
+              inQuotes = true;
+              pos = hit + 1;
+            }
+          }
+        }
+      },
+      finish() {
+        if (pendingQuote) inQuotes = false;
+        if (field.length > 0 || row.length > 0) {
           row.push(field);
           field = '';
-        } else if (ch === '\r') {
-          if (text[i + 1] === '\n') i++;
-          row.push(field);
-          rows.push(row);
-          row = [];
-          field = '';
-        } else if (ch === '\n') {
-          row.push(field);
-          rows.push(row);
-          row = [];
-          field = '';
-        } else {
-          field += ch;
+          emitRow();
         }
       }
-    }
-    if (field.length > 0 || row.length > 0) {
-      row.push(field);
-      rows.push(row);
-    }
-    return rows.filter(r => r.some(cell => cell !== ''));
+    };
   }
 
-  function parseDate(str) {
-    if (!str) return null;
-    const s = String(str).trim();
-    if (!s) return null;
+  function parseCSV(text) {
+    if (!text) return [];
+    const rows = [];
+    const parser = createCsvStreamParser((r) => rows.push(r));
+    parser.feed(text);
+    parser.finish();
+    return rows;
+  }
 
+  function parseDateUncached(s) {
     // DD-MMM-YY or DD-MMM-YYYY
     let m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/);
     if (m) {
@@ -991,6 +1213,20 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     return Number.isNaN(t) ? null : t;
   }
 
+  function parseDate(str, cache) {
+    if (!str) return null;
+    const s = String(str).trim();
+    if (!s) return null;
+    if (cache) {
+      const hit = cache.get(s);
+      if (hit !== undefined) return hit;
+      const val = parseDateUncached(s);
+      if (cache.size < 50000) cache.set(s, val);
+      return val;
+    }
+    return parseDateUncached(s);
+  }
+
   function daysDiff(d1, d2) {
     if (d1 === null || d2 === null) return null;
     return Math.round((d1 - d2) / 86400000);
@@ -998,7 +1234,8 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
 
   function num(val) {
     if (val === '' || val === null || val === undefined) return 0;
-    const n = parseFloat(String(val).replace(/,/g, ''));
+    const str = String(val);
+    const n = str.indexOf(',') === -1 ? parseFloat(str) : parseFloat(str.replace(/,/g, ''));
     return Number.isNaN(n) ? 0 : n;
   }
 
@@ -1034,526 +1271,792 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     };
   }
 
-  // Map CSV row by header name or fallback column index
-  function mapRow(rawRow, headerIndex) {
-    const get = (names, fallbackIdx) => {
-      for (const n of names) {
-        const idx = headerIndex[n.toLowerCase()];
-        if (idx !== undefined && rawRow[idx] !== undefined) return String(rawRow[idx]).trim();
-      }
-      return rawRow[fallbackIdx] !== undefined ? String(rawRow[fallbackIdx]).trim() : '';
-    };
+  const HEADER_MARKERS = new Set(['batch id', 'batchid', 'claim code', 'claimcode', 'provider eng name', 'batch type name']);
 
-    const getRaw = (names, fallbackIdx) => {
+  function isHeaderRow(rawRow) {
+    let matches = 0;
+    for (let i = 0; i < rawRow.length; i++) {
+      const c = String(rawRow[i] ?? '').trim().toLowerCase();
+      if (HEADER_MARKERS.has(c)) {
+        matches++;
+        if (matches >= 2) return true;
+      }
+    }
+    return false;
+  }
+
+  function resolveColumnMap(headers) {
+    const headerIndex = {};
+    for (let idx = 0; idx < headers.length; idx++) {
+      headerIndex[String(headers[idx]).trim().toLowerCase()] = idx;
+    }
+    const pick = (names, fallbackIdx) => {
       for (const n of names) {
         const idx = headerIndex[n.toLowerCase()];
-        if (idx !== undefined && rawRow[idx] !== undefined) return String(rawRow[idx]);
+        if (idx !== undefined) return idx;
       }
-      return rawRow[fallbackIdx] !== undefined ? String(rawRow[fallbackIdx]) : '';
+      return fallbackIdx;
     };
+    return {
+      batchType: pick(['Batch Type Name', 'Batch Type'], 0),
+      batchId: pick(['Batch Id', 'Batchid'], 1),
+      pendingReceivingDate: pick(['Pending Receving Date'], 3),
+      receivingDate: pick(['Recieving Date', 'Receiving Date'], 4),
+      providerId: pick(['Provider Id', 'Providerid'], 5),
+      providerName: pick(['PROVIDER ENG NAME', 'Provider Name For Batch'], 6),
+      provType: pick(['Provider Type Name', 'Prov Type'], 7),
+      memberName: pick(['Eng Member Name', 'English Name of Member / Beneficiary'], 9),
+      gender: pick(['Gender'], 13),
+      age: pick(['Age'], 14),
+      clientName: pick(['Client Name', 'Name of Insurred Client for current act'], 16),
+      beneficiaryCategory: pick(['Beneficiary Category', 'Beneficiarycategory'], 17),
+      policyId: pick(['Policy Id', 'Policyid'], 18),
+      cancelDate: pick(['Cancel Date'], 19),
+      claimCode: pick(['Claim Code', 'Claimcode'], 23),
+      actDate: pick(['Act Date', 'Act Service Date'], 25),
+      icdCode: pick(['ICD Code', 'Icd_Code'], 29),
+      approvalId: pick(['Approval Id', 'Approval #'], 30),
+      stampedApproval: pick(['Stamped Approval Attached', 'Stamped Approval'], 31),
+      medicalOperation: pick(['Medical Operation'], 32),
+      serviceName: pick(['Service Name', 'Service'], 34),
+      coFlag: pick(['Copayment Applied', 'Co% Flag'], 35),
+      discountFlag: pick(['Discountapplied', 'Discnt Flag'], 36),
+      actName: pick(['Act Name', 'Service Act Name'], 40),
+      quan: pick(['Quantity', 'Quan'], 41),
+      claimed: pick(['Claimed Value', 'Claimed'], 42),
+      totalGross: pick(['Total Gross', 'Totalgross'], 43),
+      original: pick(['Original Value', 'Original'], 44),
+      discountPct: pick(['Provider Discount', 'Discount'], 45),
+      discountAmnt: pick(['Discount Value', 'Discount Amnt'], 47),
+      copayAmnt: pick(['Copayment value', 'CoPay Amnt'], 48),
+      providerDueNd: pick(['Provider Due Value Nd', 'Providerduevalue'], 49),
+      approved: pick(['Provider Due Value', 'Approved'], 51),
+      debitValue: pick(['Debit Value', 'Debit value'], 52),
+      totalAmountInpatient: pick(['Total Amount Inpatient'], 54),
+      providerCode: pick(['Provider Code'], 55),
+      providerMemo: pick(['Provider Memo', 'Providermemo'], 56),
+      memberMemo: pick(['Member Memo', 'Membermemo'], 58),
+      approvalDate: pick(['Approval Date', 'Approvaldate'], 60),
+      clientId: pick(['Client Id', 'Clientid'], 62),
+      parentResubClaimCode: pick(['Parent Resub Claim Code', 'Parent_Resub_Claim_Code'], 66),
+      processorName: pick(['Processname', 'Processor name'], 67),
+      ndClaimId: pick(['ND CLAIM ID'], 68),
+    };
+  }
+
+  function createInterner() {
+    const map = new Map();
+    return (s) => {
+      if (!s) return '';
+      let v = map.get(s);
+      if (v !== undefined) return v;
+      if (map.size < 100000) map.set(s, s);
+      return s;
+    };
+  }
+
+  function mapRowFast(rawRow, cols, intern) {
+    const get = (idx) => (idx < rawRow.length && rawRow[idx] !== undefined ? String(rawRow[idx]).trim() : '');
+    const batchId = intern(get(cols.batchId));
+    const providerName = intern(get(cols.providerName));
+    const claimCode = get(cols.claimCode);
+    const actName = intern(get(cols.actName));
+
+    const b = batchId.toLowerCase();
+    const p = providerName.toLowerCase();
+    const c = claimCode.toLowerCase();
+    if (b === 'batch id' || b === 'batchid' || p === 'provider eng name' || c === 'claim code' || c === 'claimcode') {
+      return null;
+    }
+    if (!batchId && !claimCode && !actName) {
+      return null;
+    }
+
+    const claimedRaw = get(cols.claimed);
+    return {
+      batchType: intern(get(cols.batchType)),
+      batchId,
+      pendingReceivingDate: intern(get(cols.pendingReceivingDate)),
+      receivingDate: intern(get(cols.receivingDate)),
+      providerId: intern(get(cols.providerId)),
+      providerName,
+      provType: intern(get(cols.provType)),
+      memberName: intern(get(cols.memberName)),
+      gender: intern(get(cols.gender)),
+      age: num(get(cols.age)),
+      clientName: intern(get(cols.clientName)),
+      beneficiaryCategory: intern(get(cols.beneficiaryCategory)),
+      policyId: intern(get(cols.policyId)),
+      cancelDate: intern(get(cols.cancelDate)),
+      claimCode,
+      actDate: intern(get(cols.actDate)),
+      icdCode: intern(get(cols.icdCode)),
+      approvalId: get(cols.approvalId),
+      stampedApproval: intern(get(cols.stampedApproval)),
+      medicalOperation: intern(get(cols.medicalOperation)),
+      serviceName: intern(get(cols.serviceName)),
+      coFlag: intern(get(cols.coFlag)),
+      discountFlag: intern(get(cols.discountFlag)),
+      actName,
+      quan: num(get(cols.quan)),
+      claimed: num(claimedRaw),
+      claimedRaw,
+      totalGross: num(get(cols.totalGross)),
+      original: num(get(cols.original)),
+      discountPct: num(get(cols.discountPct)),
+      discountAmnt: num(get(cols.discountAmnt)),
+      copayAmnt: num(get(cols.copayAmnt)),
+      providerDueNd: num(get(cols.providerDueNd)),
+      approved: num(get(cols.approved)),
+      debitValue: num(get(cols.debitValue)),
+      totalAmountInpatient: num(get(cols.totalAmountInpatient)),
+      providerCode: get(cols.providerCode),
+      providerMemo: get(cols.providerMemo),
+      memberMemo: get(cols.memberMemo),
+      approvalDate: intern(get(cols.approvalDate)),
+      clientId: intern(get(cols.clientId)),
+      parentResubClaimCode: get(cols.parentResubClaimCode),
+      processorName: intern(get(cols.processorName)),
+      ndClaimId: get(cols.ndClaimId),
+    };
+  }
+
+  const DEDUCTION_NOTE_KEYWORDS = [
+    'ا', 'ل', 'خ', '90 days', 'service reimbursement only',
+    'validity', 'excluded', 'expiry date', 'service not covered',
+    'not registered', 'contract', 'nicedeer', 'nd'
+  ];
+
+  function validateAndCompactRow(r, prevClaim, sumProviderDueNdByClaim, sets, dateCache) {
+    const flags = [];
+
+    const dReceiving = parseDate(r.receivingDate, dateCache);
+    const dPending = parseDate(r.pendingReceivingDate, dateCache);
+    const dCancel = parseDate(r.cancelDate, dateCache);
+    const dAct = parseDate(r.actDate, dateCache);
+    const dApproval = parseDate(r.approvalDate, dateCache);
+
+    // BT: Active?
+    const isActive = Boolean(r.batchId && (r.gender === 'Male' || r.gender === 'Female'));
+
+    // BU: After Dash
+    const dashIdx = r.claimCode.indexOf('-');
+    const afterDash = dashIdx >= 0 ? parseInt(r.claimCode.slice(dashIdx + 1), 10) || 0 : 0;
+
+    // BV: Deduction per act
+    const deductionPerAct = r.totalGross !== r.approved ? +(r.totalGross - r.approved).toFixed(2) : 0;
+
+    // BX: EDI
+    if (r.processorName === 'EDI_CLAIMS_ORA') {
+      flags.push('Unprocessed!');
+    }
+
+    // BY: Ended Policy
+    if (r.processorName) {
+      const recMinusCancel = daysDiff(dReceiving, dCancel);
+      const appMinusCancel = daysDiff(dApproval, dCancel);
+      if (recMinusCancel !== null && recMinusCancel > 180) {
+        flags.push('Ended Policy');
+      } else if (r.approved !== 0 && appMinusCancel !== null && appMinusCancel > 170 && !sets.activePolicies.has(r.clientId)) {
+        flags.push('INFORM SUPERVISOR about Policy !!');
+      }
+    }
+
+    // BZ: Not Insured / Test Member
+    if (hasText(r.memberName, 'Not Insured Member') || hasText(r.memberName, 'Test')) {
+      flags.push(r.approved !== 0 ? 'Not insured and approved !!' : 'Not insured Member');
+    }
+
+    // CA: Approved Vs Deduction Note
+    if (r.approved === 0 && r.claimed !== 0) {
+      const memoLower = r.providerMemo.toLowerCase();
+      const hasNote = DEDUCTION_NOTE_KEYWORDS.some(k => memoLower.includes(k)) ||
+        hasText(r.memberMemo, 'service after expiry date');
+      if (!hasNote) {
+        flags.push('Missing Deduction Note');
+      }
+    }
+
+    // CC: Gender validation
+    const expectedGender = sets.icdGender[r.icdCode];
+    if (expectedGender && expectedGender !== r.gender) {
+      flags.push('Wrong Gender');
+    }
+
+    // CD: Age Validation
+    if (
+      (r.age > 2 && sets.ageLt2.has(r.icdCode)) ||
+      (r.age > 15 && sets.ageLt15.has(r.icdCode)) ||
+      (r.age < 12 && r.age !== 0 && sets.ageGt12.has(r.icdCode)) ||
+      (r.age < 40 && r.age !== 0 && sets.ageGt40.has(r.icdCode))
+    ) {
+      flags.push("Age doesn't match with ICD");
+    }
+
+    // CF: Cut-Off detection
+    const recMinusAct = daysDiff(dReceiving, dAct);
+    const pendMinusAct = daysDiff(dPending, dAct);
+    if (!r.parentResubClaimCode && !sets.noCutoffIds.has(r.providerId) && recMinusAct !== null && recMinusAct > 90) {
+      if (hasText(r.providerMemo, 'approved directly')) {
+        flags.push('Cut-Off & Approved by processor!');
+      } else if (pendMinusAct !== null && pendMinusAct > 90) {
+        flags.push('Cut-Off');
+      } else if (r.pendingReceivingDate) {
+        flags.push('Waive Cut-Off');
+      } else {
+        flags.push('Cut-Off');
+      }
+    }
+
+    // CG: IP Approval limit bug
+    if (r.totalAmountInpatient > 0 && r.claimCode !== prevClaim) {
+      if ((sumProviderDueNdByClaim.get(r.claimCode) || 0) - r.totalAmountInpatient > 0) {
+        flags.push('Approval limit Bug');
+      }
+    }
+
+    // CH: Child vs Service
+    if (hasText(r.beneficiaryCategory, 'CHI') && (hasText(r.actName, 'vagi') || hasText(r.actName, 'مهبل'))) {
+      flags.push(`${r.actName} not valid for CHILD!!`);
+    }
+
+    // CK: Provider-No Deduction
+    if (sets.noDeductionIds.has(r.providerId) && deductionPerAct !== 0 && (r.approved === 0 || r.providerMemo === 'As Per Contract Price List')) {
+      flags.push(`${r.providerName} shouldn't have deduction`);
+    }
+
+    // CL: Wrong Cut-Off
+    if (hasText(r.memberMemo, '90 days') && (sets.noCutoffIds.has(r.providerId) || r.parentResubClaimCode !== '')) {
+      flags.push('Wrong Cut-Off');
+    }
+
+    // CM: Providers memo vs deduction
+    if (
+      r.providerId !== '2771' &&
+      !/^\s*as\s+per\s+contract\s+price\s+list\s*$/i.test(r.providerMemo) &&
+      !hasText(r.providerMemo, 'directly') &&
+      ((r.providerMemo !== '' && deductionPerAct === 0) || (r.providerCode !== '' && r.providerMemo !== '' && r.approved > 0))
+    ) {
+      flags.push('Provider memo But no deduction !');
+    }
+
+    // CN: Special Providers
+    const noApp = !r.approvalId && r.stampedApproval.toLowerCase() === 'no';
+    if (sets.labRadWithApproval.has(r.providerId) && sets.labRadWithApproval.has(r.serviceName) && r.approved !== 0 && noApp) {
+      flags.push('Provider requires approval for Lab/Rad');
+    } else if (r.providerId === '4656' && hasText(r.serviceName, 'lab') && r.approved !== 0 && noApp) {
+      flags.push('Lab. Not Covered');
+    }
+
+    // CO: Check Quantity
+    if (r.quan === 1 && r.original !== 0 && r.claimed > r.original && !r.ndClaimId) {
+      const unitDisc = r.original - (r.discountPct / 100) * r.original;
+      if (unitDisc > 0 && Math.abs(r.claimed % unitDisc) < 1e-6) {
+        flags.push('Check Quan.');
+      }
+    }
+
+    // CP: Check negative
+    if (r.quan < 0) {
+      flags.push('Negative Quant');
+    } else if (r.approved < 0) {
+      flags.push('Wrong negative amount');
+    }
+
+    // CQ: TAS/MASH vs Kuwaiti
+    if ((r.clientId === '233' || r.clientId === '234') && r.providerId === '104620' && r.approved !== 0 && noApp) {
+      flags.push('TAS/MASH Not Covered in Kuwaiti');
+    }
+
+    // CR: Cleopatra ANC Validation
+    if ((r.clientId === '127' || r.clientId === '158') && (hasText(r.serviceName, 'ANC') || hasText(r.serviceName, 'Dlv')) && r.debitValue === 0 && r.providerId === '2771') {
+      flags.push('ANC Service requires debit');
+    }
+
+    // CS: 90-180
+    if (r.clientId === '127' || r.clientId === '158' || r.clientId === '261') {
+      if (r.actDate && recMinusAct !== null && recMinusAct > 90 && recMinusAct < 180) {
+        flags.push('Waive and Breakdown mail');
+      } else if (recMinusAct !== null && recMinusAct > 180 && r.approved > 0 && r.parentResubClaimCode) {
+        flags.push('Resub >180 Days breakdown');
+      } else if (recMinusAct !== null && recMinusAct > 180 && r.approved > 0) {
+        flags.push('NBE>180');
+      }
+    }
+
+    // CV: ANC/DLV/OPT/DEN ICD Validation
+    if (
+      ((hasText(r.serviceName, 'ANC') || hasText(r.serviceName, 'DLV')) && r.icdCode !== 'Z34' && r.icdCode !== 'O82' && r.icdCode !== 'O80') ||
+      (hasText(r.serviceName, 'OPT') && r.icdCode !== 'H52') ||
+      ((hasText(r.serviceName, 'DEN') || r.serviceName === 'Crowns') && r.icdCode.toUpperCase() !== 'K02')
+    ) {
+      flags.push('ANC/OPT/DEN Wrong ICD');
+    }
+
+    // CW: General ICD Check
+    if (r.icdCode === 'R68' && r.approved > 0) {
+      flags.push('General ICD');
+    }
+
+    // CX: Cholera/Vaccinations
+    if (r.icdCode === 'A00' || r.serviceName === 'Vaccinations') {
+      flags.push('Cholera/Vaccination Detected');
+    }
+
+    // CY: CR vs ICD Check
+    if (hasText(r.serviceName, '-Cr') && !sets.chronicIcd.has(r.icdCode)) {
+      flags.push('CR service with wrong ICD');
+    }
+
+    // CZ: Ci vs ICD check
+    if (hasText(r.serviceName, '-CI') && !sets.criticalIcd.has(r.icdCode)) {
+      flags.push('Ci service with wrong ICD');
+    }
+
+    // DA: Wrong -Srv Type
+    if ((hasText(r.serviceName, '-Srv') || r.serviceName === 'MED' || r.serviceName === 'OPP') && sets.combinedIcd.has(r.icdCode)) {
+      flags.push('Wrong Service Type');
+    }
+
+    // DB: Senate vs Prx/Lab/Rad
+    if (r.processorName && hasText(r.clientName, 'senate') && hasText(r.serviceName, 'prx')) {
+      flags.push("Senate shouldn't have prx service");
+    } else if (r.approved === 0 && noApp && (r.clientId === '303' || r.clientId === '306') && (hasText(r.serviceName, 'Lab') || hasText(r.serviceName, 'Rad')) && hasText(r.providerMemo, 'وجود موافقة')) {
+      flags.push('No Approval Needed for Senate Member');
+    }
+
+    // DC: Consultation validation
+    if (
+      (r.clientId === '324' || (hasText(r.beneficiaryCategory, 'CAT C') && r.clientId === '430') || (hasText(r.beneficiaryCategory, '- pri') && (r.clientId === '158' || r.clientId === '127'))) &&
+      hasText(r.serviceName, 'EX') && noApp && r.approved !== 0
+    ) {
+      flags.push('Approval is needed for consult');
+    }
+
+    // DD: Consult Limit Validation
+    if (['Ex-HosCli', 'Ex-PvtCli', 'Opt-Srv\\VAT', 'Den-Ex', 'ANC-Ex'].includes(r.serviceName)) {
+      const claimed4 = num(r.claimedRaw.slice(0, 4));
+      if ((r.policyId === '890' || r.policyId === '1014') && hasText(r.beneficiaryCategory, 'Special') && r.approved > 251) {
+        flags.push(`NBE FAM/Exception EX. Limit (250) Exceeded (${claimed4 - 250} )`);
+      } else if ((r.policyId === '890' || r.policyId === '1014') && r.approved > 501) {
+        flags.push(`NBE/FAM Ex. Limit (500) Exceeded (${claimed4 - 500} )`);
+      } else if (r.clientId === '232' && r.approved > 201) {
+        flags.push(`NBE club Ex. Limit (200) Exceeded (${claimed4 - 200} )`);
+      } else if ((r.policyId === '893' || r.policyId === '1016') && r.approved > 401 && (sets.ssaFam.has(r.beneficiaryCategory) || sets.ssaRetiree.has(r.beneficiaryCategory))) {
+        flags.push(`NBE/SSA spouse/child Ex. Limit (400) Exceeded (${claimed4 - 400} )`);
+      }
+    }
+
+    // DE: Dental Con validation
+    if (
+      r.serviceName === 'Den-Ex' && r.approved !== 0 && noApp && (
+        (hasText(r.beneficiaryCategory, '- pri') && (r.clientId === '158' || r.clientId === '127')) ||
+        (r.beneficiaryCategory === 'CAT, E' && r.policyId === '922') ||
+        ['971', '880', '897', '902', '1079'].includes(r.policyId) ||
+        sets.dentalConClients.has(r.clientId)
+      )
+    ) {
+      flags.push('Den. Consultation Approval Needed');
+    }
+
+    // DF: Dental Services
+    const dfSkip = (r.clientId === '127' || (r.clientId === '158' && !hasText(r.beneficiaryCategory, 'Special')) || r.ndClaimId !== '') &&
+      (r.serviceName === 'Den-Rad' || r.serviceName === 'Den-Lab') && r.approved !== 0 && noApp;
+    if (!dfSkip && (hasText(r.serviceName, 'Den') || r.serviceName.toLowerCase() === 'crowns') && r.serviceName !== 'Den-Ex' && r.approved !== 0 && noApp) {
+      if (r.provType === 'Hospital') {
+        flags.push('Dental Services Not Covered as per OP');
+      } else if (r.clientId !== '265') {
+        flags.push('Dental Services Need Approval');
+      }
+    }
+
+    // DG: ANC validation
+    if (hasText(r.serviceName, 'ANC') && r.approved !== 0 && noApp && !r.ndClaimId) {
+      flags.push('ANC Approval Needed');
+    }
+
+    // DH: OPT/VAT Validation
+    if (r.serviceName === 'Opt-Srv\\VAT' && r.approved !== 0 && noApp && (
+      sets.optVatClients.has(r.clientId) ||
+      (r.beneficiaryCategory === 'CAT E' && r.policyId === '922') ||
+      r.policyId === '971'
+    )) {
+      flags.push('Approval is needed for Opt\\VAT');
+    }
+
+    // DI: CR & CI validation
+    if (
+      (sets.crCiClients.has(r.clientId) || (r.policyId === '960' && r.beneficiaryCategory === 'CAT B')) &&
+      ['Lab-cr', 'Lab-ci', 'Rad-cr', 'Rad-ci'].includes(r.serviceName) &&
+      noApp && r.approved !== 0 && !r.ndClaimId
+    ) {
+      flags.push('Cr/Ci Approval Needed');
+    } else if (r.provType.toLowerCase() !== 'hospital' && hasText(r.medicalOperation, 'coronary angio')) {
+      flags.push('CT Angio should be ci');
+    }
+
+    // DJ: Accounts Need approval for All Services
+    const isLabRadOpp = hasText(r.serviceName, 'LAB') || hasText(r.serviceName, 'RAD') || hasText(r.serviceName, 'OPP');
+    const isLabRad = hasText(r.serviceName, 'LAB') || hasText(r.serviceName, 'RAD');
+    if (
+      ((r.clientId === '261' && sets.ssaRetiree.has(r.beneficiaryCategory)) ||
+        (r.clientId === '369' && sets.basata.has(r.beneficiaryCategory)) ||
+        (r.clientId === '430' && r.beneficiaryCategory === 'CAT C')) &&
+      isLabRadOpp && noApp && r.approved !== 0 && !r.ndClaimId
+    ) {
+      flags.push(`${r.serviceName} Services Need Approval`);
+    } else if (r.clientId === '324' && isLabRad && noApp && r.approved !== 0 && !r.ndClaimId) {
+      flags.push(`${r.serviceName} Services Need Approval`);
+    } else if (
+      r.provType === 'Hospital' && isLabRad && noApp && r.approved !== 0 && !r.ndClaimId && (
+        ['891', '919', '899'].includes(r.policyId) ||
+        ((r.policyId === '1002' || r.policyId === '1027') && r.beneficiaryCategory === 'CAT B') ||
+        (r.clientId === '473' && (r.beneficiaryCategory === 'CAT D' || r.beneficiaryCategory === 'CAT C')) ||
+        (r.clientId === '430' && (r.beneficiaryCategory === 'CAT A' || r.beneficiaryCategory === 'CAT B')) ||
+        (r.clientId === '459' && r.beneficiaryCategory === 'CAT B') ||
+        (r.clientId === '391' && r.beneficiaryCategory === 'CAT B') ||
+        (r.clientId === '356' && !hasText(r.beneficiaryCategory, 'CAT A')) ||
+        (['260', '405', '422', '923'].includes(r.clientId) && !hasText(r.beneficiaryCategory, 'VIP')) ||
+        (r.clientId === '341' && !hasText(r.beneficiaryCategory, 'VIP') && !hasText(r.beneficiaryCategory, 'CAT A')) ||
+        sets.labRadExceptErClients.has(r.clientId)
+      )
+    ) {
+      flags.push('Lab/Rad Not covered EXCEPT ER');
+    }
+
+    // DK: Physiotherapy App. Check
+    if (hasText(r.serviceName, 'Phs') && r.approved !== 0 && noApp) {
+      flags.push('Physiotherapy Approval Needed');
+    } else if (hasText(r.serviceName, 'Phs-Srv') && r.clientId === '242' && r.approved > 200) {
+      flags.push('Session limit 200');
+    }
+
+    // DL: MATCH/MCIT/Degla LAB and Rad
+    if (r.provType === 'Hospital' && isLabRad && noApp && r.approved !== 0 && ['212', '242', '243'].includes(r.clientId)) {
+      flags.push('Not Covered');
+    }
+
+    // DM: Invalid Network Detection
+    if (hasText(r.providerMemo, 'Provider is not registered in your medical network')) {
+      if (r.clientId === '232' && r.providerId === '2820') {
+        flags.push('NBE Club is valid in MIH');
+      } else {
+        flags.push(`${r.clientName} member / Not Registered in ${r.providerName}`);
+      }
+    } else if ((r.providerId === '1683' || r.providerId === '3197') && r.policyId === '532' && r.beneficiaryCategory !== 'CAT A' && r.approved !== 0) {
+      flags.push('MPH not allowed for this provider');
+    }
+
+    // DN: AFAQ vs SGH/Andalusia
+    if (r.clientId === '341' && r.providerId === '104244' && r.approved !== 0 && noApp) {
+      flags.push('AFAQ not covered in SGH');
+    } else if (r.clientId === '341' && ['2908', '4107', '2670'].includes(r.providerId) && r.approved !== 0 && noApp) {
+      flags.push('AFAQ needs approval in Andalusia');
+    }
+
+    // DO: Debit Detection
+    if (r.debitValue !== 0) {
+      if (['127', '158', '261'].includes(r.clientId)) {
+        flags.push('NBE Debit Amount!');
+      } else if (!hasText(r.memberMemo, 'exceeding')) {
+        flags.push('Debit Amount Detected');
+      }
+    }
+
+    // DP: Check Flags
+    if (r.original !== 0 && r.claimed < r.original && r.approved !== 0) {
+      if (r.discountAmnt !== 0 && r.discountFlag === 'No') {
+        flags.push('Check Disc.Flag');
+      } else if (r.copayAmnt !== 0 && r.coFlag === 'No') {
+        flags.push('Check Co.Flag');
+      }
+    }
+
+    // DQ: Pharmaceutical & Excluded Cons.
+    if (hasText(r.actName, 'pharmaceutical')) {
+      flags.push('Check Pharmaceutical');
+    } else if (
+      r.approved === 0 &&
+      ['Ex-HosCli', 'Ex-PvtCli', 'Opt-Srv\\VAT'].includes(r.serviceName) &&
+      !sets.excludedOpIcd.has(r.icdCode) &&
+      r.providerMemo === 'The selected ICD is excluded'
+    ) {
+      flags.push('No Exclusion for Consultation');
+    }
+
+    // DR: Net vs Gross
+    if (r.totalGross - r.providerDueNd < 0) {
+      flags.push('Net Greater than Gross!!');
+    }
 
     return {
-      batchType: get(['Batch Type Name', 'Batch Type'], 0),
-      batchId: get(['Batch Id', 'Batchid'], 1),
-      parentBatchId: get(['Parent Batch Id', 'Parent Batch ID'], 2),
-      pendingReceivingDate: get(['Pending Receving Date'], 3),
-      receivingDate: get(['Recieving Date', 'Receiving Date'], 4),
-      providerId: get(['Provider Id', 'Providerid'], 5),
-      providerName: get(['PROVIDER ENG NAME', 'Provider Name For Batch'], 6),
-      provType: get(['Provider Type Name', 'Prov Type'], 7),
-      generatorProvider: get(['Generator Provider'], 8),
-      memberName: get(['Eng Member Name', 'English Name of Member / Beneficiary'], 9),
-      memberId: get(['Member Id', 'Memberid'], 10),
-      cardNo: get(['Card No', 'Card Number'], 11),
-      employeeCode: get(['Employee Code', 'EMPLOYEE CODE'], 12),
-      gender: get(['Gender'], 13),
-      age: num(get(['Age'], 14)),
-      insCompany: get(['Eng Ins Company Name', 'Insurance Company'], 15),
-      clientName: get(['Client Name', 'Name of Insurred Client for current act'], 16),
-      beneficiaryCategory: get(['Beneficiary Category', 'Beneficiarycategory'], 17),
-      policyId: get(['Policy Id', 'Policyid'], 18),
-      cancelDate: get(['Cancel Date'], 19),
-      claimFormId: get(['Claim Form Id', 'Claimformid'], 20),
-      formSubId: get(['Form Sub Id', 'Formsubid'], 21),
-      claimSetId: get(['Claim Set Id', 'Claimsetid'], 22),
-      claimCode: get(['Claim Code', 'Claimcode'], 23),
-      claimFormSerial: get(['Claim Form Serial'], 24),
-      actDate: get(['Act Date', 'Act Service Date'], 25),
-      primaryIcdDesc: get(['Primary ICD Description', 'Primary ICD'], 26),
-      primaryIcdCode: get(['Primary ICD Code'], 27),
-      icdDesc: get(['Icd Description', 'Description of ICD / Diagnosis'], 28),
-      icdCodeRaw: getRaw(['ICD Code', 'Icd_Code'], 29),
-      icdCode: get(['ICD Code', 'Icd_Code'], 29),
-      approvalId: get(['Approval Id', 'Approval #'], 30),
-      stampedApproval: get(['Stamped Approval Attached', 'Stamped Approval'], 31),
-      medicalOperation: get(['Medical Operation'], 32),
-      claimType: get(['Claim Type'], 33),
-      serviceName: get(['Service Name', 'Service'], 34),
-      coFlag: get(['Copayment Applied', 'Co% Flag'], 35),
-      discountFlag: get(['Discountapplied', 'Discnt Flag'], 36),
-      cptCode: get(['CPT CODE'], 37),
-      cptId: get(['CPT ID'], 38),
-      cptDesc: get(['CPT DESCRIPTION'], 39),
-      actName: get(['Act Name', 'Service Act Name'], 40),
-      quan: num(get(['Quantity', 'Quan'], 41)),
-      claimed: num(get(['Claimed Value', 'Claimed'], 42)),
-      claimedRaw: get(['Claimed Value', 'Claimed'], 42),
-      totalGross: num(get(['Total Gross', 'Totalgross'], 43)),
-      original: num(get(['Original Value', 'Original'], 44)),
-      discountPct: num(get(['Provider Discount', 'Discount'], 45)),
-      coPct: num(get(['Cop Percent', 'Co %'], 46)),
-      discountAmnt: num(get(['Discount Value', 'Discount Amnt'], 47)),
-      copayAmnt: num(get(['Copayment value', 'CoPay Amnt'], 48)),
-      providerDueNd: num(get(['Provider Due Value Nd', 'Providerduevalue'], 49)),
-      netAmount: num(get(['Net Amount', 'Providernetclaims'], 50)),
-      approved: num(get(['Provider Due Value', 'Approved'], 51)),
-      debitValue: num(get(['Debit Value', 'Debit value'], 52)),
-      policyPayment: num(get(['Policy Payment', 'Policy Payement'], 53)),
-      totalAmountInpatient: num(get(['Total Amount Inpatient'], 54)),
-      providerCode: get(['Provider Code'], 55),
-      providerMemo: get(['Provider Memo', 'Providermemo'], 56),
-      memberCode: get(['Member Code'], 57),
-      memberMemo: get(['Member Memo', 'Membermemo'], 58),
-      typeOfFund: get(['Type Of Fund'], 59),
-      approvalDate: get(['Approval Date', 'Approvaldate'], 60),
-      contractId: get(['Contract Id', 'Contractid'], 61),
-      clientId: get(['Client Id', 'Clientid'], 62),
-      branchName: get(['Branch Name', 'Branchname'], 63),
-      maxAnnual: num(get(['Max Annual'], 64)),
-      parentCopyClaimCode: get(['Parent Copy Claim Code', 'Parent_Copy_Claim_Code'], 65),
-      parentResubClaimCode: get(['Parent Resub Claim Code', 'Parent_Resub_Claim_Code'], 66),
-      processorName: get(['Processname', 'Processor name'], 67),
-      ndClaimId: get(['ND CLAIM ID'], 68),
-      approvalExcepFlag: get(['Approval Excep Flag'], 69),
+      batchType: r.batchType,
+      batchId: r.batchId,
+      providerName: r.providerName,
+      memberName: r.memberName,
+      clientName: r.clientName,
+      claimCode: r.claimCode,
+      serviceName: r.serviceName,
+      actName: r.actName,
+      totalGross: r.totalGross,
+      approved: r.approved,
+      providerMemo: r.providerMemo,
+      memberMemo: r.memberMemo,
+      processorName: r.processorName,
+      isActive,
+      afterDash,
+      deductionPerAct,
+      flags,
+      summary: flags.length ? flags.join('  -  ') : '',
     };
   }
 
   function validateBatch(csvText, lookup) {
-    const rawRows = parseCSV(csvText);
-    if (rawRows.length < 2) {
-      return { rows: [], error: 'CSV has no data rows.' };
-    }
+    const sets = buildSets(lookup);
+    const intern = createInterner();
+    const sumProviderDueNdByClaim = new Map();
+    const rows = [];
 
-    // Locate the real header row (handles leading title/blank rows)
-    let headerRowIdx = 0;
-    const headerMarkers = new Set(['batch id', 'batchid', 'claim code', 'claimcode', 'provider eng name', 'batch type name']);
-    for (let i = 0; i < Math.min(rawRows.length, 15); i++) {
-      const normalized = rawRows[i].map(c => String(c ?? '').trim().toLowerCase());
-      const matches = normalized.filter(c => headerMarkers.has(c)).length;
-      if (matches >= 2) {
-        headerRowIdx = i;
-        break;
+    let cols = null;
+    let probeCount = 0;
+    const probeRows = [];
+
+    const parser = createCsvStreamParser((rawRow) => {
+      if (!cols) {
+        if (isHeaderRow(rawRow)) {
+          cols = resolveColumnMap(rawRow);
+          return;
+        }
+        probeRows.push(rawRow);
+        probeCount++;
+        if (probeCount >= 15) {
+          cols = resolveColumnMap(probeRows[0]);
+          for (let j = 1; j < probeRows.length; j++) {
+            const mapped = mapRowFast(probeRows[j], cols, intern);
+            if (mapped) {
+              if (mapped.claimCode) {
+                sumProviderDueNdByClaim.set(mapped.claimCode, (sumProviderDueNdByClaim.get(mapped.claimCode) || 0) + mapped.providerDueNd);
+              }
+              rows.push(mapped);
+            }
+          }
+          probeRows.length = 0;
+        }
+        return;
       }
-    }
 
-    const headers = rawRows[headerRowIdx];
-    const headerIndex = {};
-    headers.forEach((h, idx) => {
-      headerIndex[String(h).trim().toLowerCase()] = idx;
+      const mapped = mapRowFast(rawRow, cols, intern);
+      if (mapped) {
+        if (mapped.claimCode) {
+          sumProviderDueNdByClaim.set(mapped.claimCode, (sumProviderDueNdByClaim.get(mapped.claimCode) || 0) + mapped.providerDueNd);
+        }
+        rows.push(mapped);
+      }
     });
 
-    const sets = buildSets(lookup);
-    const rows = rawRows.slice(headerRowIdx + 1)
-      .map((r, i) => {
-        const row = mapRow(r, headerIndex);
-        row._rowIndex = i + 1;
-        return row;
-      })
-      .filter(row => {
-        const b = row.batchId.toLowerCase();
-        const p = row.providerName.toLowerCase();
-        const c = row.claimCode.toLowerCase();
-        // Skip repeated header rows
-        if (b === 'batch id' || b === 'batchid' || p === 'provider eng name' || c === 'claim code' || c === 'claimcode') {
-          return false;
-        }
-        // Skip empty / trailing summary rows
-        if (!row.batchId && !row.claimCode && !row.actName) {
-          return false;
-        }
-        return true;
-      });
+    parser.feed(csvText);
+    parser.finish();
 
-    // Precompute SUMIF(ClaimCode, ProviderDueNd) for CG (IP Approval limit bug)
-    const sumProviderDueNdByClaim = {};
-    for (const r of rows) {
-      if (r.claimCode) {
-        sumProviderDueNdByClaim[r.claimCode] = (sumProviderDueNdByClaim[r.claimCode] || 0) + r.providerDueNd;
+    if (!cols && probeRows.length >= 2) {
+      cols = resolveColumnMap(probeRows[0]);
+      for (let j = 1; j < probeRows.length; j++) {
+        const mapped = mapRowFast(probeRows[j], cols, intern);
+        if (mapped) {
+          if (mapped.claimCode) {
+            sumProviderDueNdByClaim.set(mapped.claimCode, (sumProviderDueNdByClaim.get(mapped.claimCode) || 0) + mapped.providerDueNd);
+          }
+          rows.push(mapped);
+        }
       }
     }
 
-    const deductionNoteKeywords = [
-      'ا', 'ل', 'خ', '90 days', 'service reimbursement only',
-      'validity', 'excluded', 'expiry date', 'service not covered',
-      'not registered', 'contract', 'nicedeer', 'nd'
-    ];
+    if (!rows.length) {
+      return { rows: [], sets, error: 'CSV has no data rows.' };
+    }
 
+    const dateCache = new Map();
+    let prevClaim = '';
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      const prevClaim = i > 0 ? rows[i - 1].claimCode : '';
-      const flags = [];
+      const currentClaim = r.claimCode;
+      rows[i] = validateAndCompactRow(r, prevClaim, sumProviderDueNdByClaim, sets, dateCache);
+      prevClaim = currentClaim;
+    }
 
-      const dReceiving = parseDate(r.receivingDate);
-      const dPending = parseDate(r.pendingReceivingDate);
-      const dCancel = parseDate(r.cancelDate);
-      const dAct = parseDate(r.actDate);
-      const dApproval = parseDate(r.approvalDate);
+    return { rows, sets, error: null };
+  }
 
-      // BT: Active?
-      r.isActive = Boolean(r.batchId && (r.gender === 'Male' || r.gender === 'Female'));
+  function hasNonAsciiBytes(bytes) {
+    for (let i = 0; i < bytes.length; i++) {
+      if (bytes[i] >= 0x80) return true;
+    }
+    return false;
+  }
 
-      // BU: After Dash
-      const dashIdx = r.claimCode.indexOf('-');
-      r.afterDash = dashIdx >= 0 ? parseInt(r.claimCode.slice(dashIdx + 1), 10) || 0 : 0;
+  function trimIncompleteUtf8Tail(bytes) {
+    let end = bytes.length;
+    let steps = 0;
+    while (end > 0 && steps < 4 && (bytes[end - 1] & 0xC0) === 0x80) {
+      end--;
+      steps++;
+    }
+    if (end > 0 && bytes[end - 1] >= 0xC0) {
+      end--;
+    }
+    return end > 0 ? bytes.subarray(0, end) : bytes;
+  }
 
-      // BV: Deduction per act
-      r.deductionPerAct = r.totalGross !== r.approved ? +(r.totalGross - r.approved).toFixed(2) : 0;
+  async function streamFileText(file, onTextChunk, onReadProgress) {
+    const CHUNK_SIZE = 4 * 1024 * 1024;
+    const totalBytes = file.size;
+    let offset = 0;
+    let encoding = null;
+    let decoder = null;
+    let asciiDecoder = null;
 
-      // BX: EDI
-      if (r.processorName === 'EDI_CLAIMS_ORA') {
-        flags.push('Unprocessed!');
-      }
+    while (offset < totalBytes) {
+      const endOffset = Math.min(offset + CHUNK_SIZE, totalBytes);
+      const isFirst = offset === 0;
+      const isLast = endOffset >= totalBytes;
+      const buffer = await file.slice(offset, endOffset).arrayBuffer();
+      const bytes = new Uint8Array(buffer);
 
-      // BY: Ended Policy
-      if (r.processorName) {
-        const recMinusCancel = daysDiff(dReceiving, dCancel);
-        const appMinusCancel = daysDiff(dApproval, dCancel);
-        if (recMinusCancel !== null && recMinusCancel > 180) {
-          flags.push('Ended Policy');
-        } else if (r.approved !== 0 && appMinusCancel !== null && appMinusCancel > 170 && !sets.activePolicies.has(r.clientId)) {
-          flags.push('INFORM SUPERVISOR about Policy !!');
+      if (isFirst && !encoding) {
+        if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+          encoding = 'utf-8';
+        } else if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+          encoding = 'utf-16le';
+        } else if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+          encoding = 'utf-16be';
         }
       }
 
-      // BZ: Not Insured / Test Member
-      if (hasText(r.memberName, 'Not Insured Member') || hasText(r.memberName, 'Test')) {
-        flags.push(r.approved !== 0 ? 'Not insured and approved !!' : 'Not insured Member');
-      }
-
-      // CA: Approved Vs Deduction Note
-      if (r.approved === 0 && r.claimed !== 0) {
-        const memoLower = r.providerMemo.toLowerCase();
-        const hasNote = deductionNoteKeywords.some(k => memoLower.includes(k)) ||
-          hasText(r.memberMemo, 'service after expiry date');
-        if (!hasNote) {
-          flags.push('Missing Deduction Note');
+      if (!encoding && hasNonAsciiBytes(bytes)) {
+        const probe = isLast ? bytes : trimIncompleteUtf8Tail(bytes);
+        try {
+          new TextDecoder('utf-8', { fatal: true }).decode(probe);
+          encoding = 'utf-8';
+        } catch {
+          encoding = 'windows-1256';
         }
       }
 
-      // CC: Gender validation
-      const expectedGender = sets.icdGender[r.icdCode];
-      if (expectedGender && expectedGender !== r.gender) {
-        flags.push('Wrong Gender');
+      let text;
+      if (encoding) {
+        if (!decoder) decoder = new TextDecoder(encoding);
+        text = decoder.decode(bytes, { stream: !isLast });
+      } else {
+        if (!asciiDecoder) asciiDecoder = new TextDecoder('utf-8');
+        text = asciiDecoder.decode(bytes, { stream: false });
       }
 
-      // CD: Age Validation
-      if (
-        (r.age > 2 && sets.ageLt2.has(r.icdCode)) ||
-        (r.age > 15 && sets.ageLt15.has(r.icdCode)) ||
-        (r.age < 12 && r.age !== 0 && sets.ageGt12.has(r.icdCode)) ||
-        (r.age < 40 && r.age !== 0 && sets.ageGt40.has(r.icdCode))
-      ) {
-        flags.push("Age doesn't match with ICD");
-      }
+      onTextChunk(text);
+      offset = endOffset;
+      if (onReadProgress) onReadProgress(offset, totalBytes);
+      await new Promise(r => setTimeout(r, 0));
+    }
 
-      // CF: Cut-Off detection
-      const recMinusAct = daysDiff(dReceiving, dAct);
-      const pendMinusAct = daysDiff(dPending, dAct);
-      if (!r.parentResubClaimCode && !sets.noCutoffIds.has(r.providerId) && recMinusAct !== null && recMinusAct > 90) {
-        if (hasText(r.providerMemo, 'approved directly')) {
-          flags.push('Cut-Off & Approved by processor!');
-        } else if (pendMinusAct !== null && pendMinusAct > 90) {
-          flags.push('Cut-Off');
-        } else if (r.pendingReceivingDate) {
-          flags.push('Waive Cut-Off');
-        } else {
-          flags.push('Cut-Off');
+    if (decoder) {
+      const tail = decoder.decode();
+      if (tail) onTextChunk(tail);
+    }
+  }
+
+  async function validateFilesAsync(files, lookup, onProgress) {
+    const sets = buildSets(lookup);
+    const intern = createInterner();
+    const sumProviderDueNdByClaim = new Map();
+    const rows = [];
+
+    const totalSize = files.reduce((s, f) => s + f.size, 0) || 1;
+    let processedBytes = 0;
+
+    for (let fIdx = 0; fIdx < files.length; fIdx++) {
+      const file = files[fIdx];
+      let cols = null;
+      let probeCount = 0;
+      const probeRows = [];
+
+      const flushProbes = () => {
+        if (!cols && probeRows.length) {
+          cols = resolveColumnMap(probeRows[0]);
+          for (let j = 1; j < probeRows.length; j++) {
+            const mapped = mapRowFast(probeRows[j], cols, intern);
+            if (mapped) {
+              if (mapped.claimCode) {
+                sumProviderDueNdByClaim.set(mapped.claimCode, (sumProviderDueNdByClaim.get(mapped.claimCode) || 0) + mapped.providerDueNd);
+              }
+              rows.push(mapped);
+            }
+          }
+          probeRows.length = 0;
         }
-      }
+      };
 
-      // CG: IP Approval limit bug
-      if (r.totalAmountInpatient > 0 && r.claimCode !== prevClaim) {
-        if ((sumProviderDueNdByClaim[r.claimCode] || 0) - r.totalAmountInpatient > 0) {
-          flags.push('Approval limit Bug');
+      const parser = createCsvStreamParser((rawRow) => {
+        if (!cols) {
+          if (isHeaderRow(rawRow)) {
+            cols = resolveColumnMap(rawRow);
+            probeRows.length = 0;
+            return;
+          }
+          probeRows.push(rawRow);
+          probeCount++;
+          if (probeCount >= 15) flushProbes();
+          return;
         }
-      }
 
-      // CH: Child vs Service
-      if (hasText(r.beneficiaryCategory, 'CHI') && (hasText(r.actName, 'vagi') || hasText(r.actName, 'مهبل'))) {
-        flags.push(`${r.actName} not valid for CHILD!!`);
-      }
-
-      // CK: Provider-No Deduction
-      if (sets.noDeductionIds.has(r.providerId) && r.deductionPerAct !== 0 && (r.approved === 0 || r.providerMemo === 'As Per Contract Price List')) {
-        flags.push(`${r.providerName} shouldn't have deduction`);
-      }
-
-      // CL: Wrong Cut-Off
-      if (hasText(r.memberMemo, '90 days') && (sets.noCutoffIds.has(r.providerId) || r.parentResubClaimCode !== '')) {
-        flags.push('Wrong Cut-Off');
-      }
-
-      // CM: Providers memo vs deduction
-      if (
-        r.providerId !== '2771' &&
-        !/^\s*as\s+per\s+contract\s+price\s+list\s*$/i.test(r.providerMemo) &&
-        !hasText(r.providerMemo, 'directly') &&
-        ((r.providerMemo !== '' && r.deductionPerAct === 0) || (r.providerCode !== '' && r.providerMemo !== '' && r.approved > 0))
-      ) {
-        flags.push('Provider memo But no deduction !');
-      }
-
-      // CN: Special Providers
-      const noApp = !r.approvalId && r.stampedApproval.toLowerCase() === 'no';
-      if (sets.labRadWithApproval.has(r.providerId) && sets.labRadWithApproval.has(r.serviceName) && r.approved !== 0 && noApp) {
-        flags.push('Provider requires approval for Lab/Rad');
-      } else if (r.providerId === '4656' && hasText(r.serviceName, 'lab') && r.approved !== 0 && noApp) {
-        flags.push('Lab. Not Covered');
-      }
-
-      // CO: Check Quantity
-      if (r.quan === 1 && r.original !== 0 && r.claimed > r.original && !r.ndClaimId) {
-        const unitDisc = r.original - (r.discountPct / 100) * r.original;
-        if (unitDisc > 0 && Math.abs(r.claimed % unitDisc) < 1e-6) {
-          flags.push('Check Quan.');
+        const mapped = mapRowFast(rawRow, cols, intern);
+        if (mapped) {
+          if (mapped.claimCode) {
+            sumProviderDueNdByClaim.set(mapped.claimCode, (sumProviderDueNdByClaim.get(mapped.claimCode) || 0) + mapped.providerDueNd);
+          }
+          rows.push(mapped);
         }
-      }
+      });
 
-      // CP: Check negative
-      if (r.quan < 0) {
-        flags.push('Negative Quant');
-      } else if (r.approved < 0) {
-        flags.push('Wrong negative amount');
-      }
-
-      // CQ: TAS/MASH vs Kuwaiti
-      if ((r.clientId === '233' || r.clientId === '234') && r.providerId === '104620' && r.approved !== 0 && noApp) {
-        flags.push('TAS/MASH Not Covered in Kuwaiti');
-      }
-
-      // CR: Cleopatra ANC Validation
-      if ((r.clientId === '127' || r.clientId === '158') && (hasText(r.serviceName, 'ANC') || hasText(r.serviceName, 'Dlv')) && r.debitValue === 0 && r.providerId === '2771') {
-        flags.push('ANC Service requires debit');
-      }
-
-      // CS: 90-180
-      if (r.clientId === '127' || r.clientId === '158' || r.clientId === '261') {
-        if (r.actDate && recMinusAct !== null && recMinusAct > 90 && recMinusAct < 180) {
-          flags.push('Waive and Breakdown mail');
-        } else if (recMinusAct !== null && recMinusAct > 180 && r.approved > 0 && r.parentResubClaimCode) {
-          flags.push('Resub >180 Days breakdown');
-        } else if (recMinusAct !== null && recMinusAct > 180 && r.approved > 0) {
-          flags.push('NBE>180');
+      await streamFileText(
+        file,
+        (chunk) => parser.feed(chunk),
+        (fileReadBytes) => {
+          if (onProgress) {
+            const pct = Math.min(60, Math.round(((processedBytes + fileReadBytes) / totalSize) * 60));
+            onProgress(`Reading ${file.name}... (${rows.length.toLocaleString('en-US')} rows parsed)`, pct);
+          }
         }
-      }
+      );
 
-      // CV: ANC/DLV/OPT/DEN ICD Validation
-      if (
-        ((hasText(r.serviceName, 'ANC') || hasText(r.serviceName, 'DLV')) && r.icdCode !== 'Z34' && r.icdCode !== 'O82' && r.icdCode !== 'O80') ||
-        (hasText(r.serviceName, 'OPT') && r.icdCode !== 'H52') ||
-        ((hasText(r.serviceName, 'DEN') || r.serviceName === 'Crowns') && r.icdCode.toUpperCase() !== 'K02')
-      ) {
-        flags.push('ANC/OPT/DEN Wrong ICD');
-      }
+      parser.finish();
+      flushProbes();
+      processedBytes += file.size;
+    }
 
-      // CW: General ICD Check
-      if (r.icdCode === 'R68' && r.approved > 0) {
-        flags.push('General ICD');
-      }
+    if (!rows.length) {
+      return { rows: [], sets, error: 'CSV has no data rows.' };
+    }
 
-      // CX: Cholera/Vaccinations
-      if (r.icdCode === 'A00' || r.serviceName === 'Vaccinations') {
-        flags.push('Cholera/Vaccination Detected');
-      }
+    const dateCache = new Map();
+    const totalRows = rows.length;
+    const CHUNK_ROWS = 8000;
+    let prevClaim = '';
 
-      // CY: CR vs ICD Check
-      if (hasText(r.serviceName, '-Cr') && !sets.chronicIcd.has(r.icdCode)) {
-        flags.push('CR service with wrong ICD');
-      }
+    for (let i = 0; i < totalRows; i++) {
+      const r = rows[i];
+      const currentClaim = r.claimCode;
+      rows[i] = validateAndCompactRow(r, prevClaim, sumProviderDueNdByClaim, sets, dateCache);
+      prevClaim = currentClaim;
 
-      // CZ: Ci vs ICD check
-      if (hasText(r.serviceName, '-CI') && !sets.criticalIcd.has(r.icdCode)) {
-        flags.push('Ci service with wrong ICD');
-      }
-
-      // DA: Wrong -Srv Type
-      if ((hasText(r.serviceName, '-Srv') || r.serviceName === 'MED' || r.serviceName === 'OPP') && sets.combinedIcd.has(r.icdCode)) {
-        flags.push('Wrong Service Type');
-      }
-
-      // DB: Senate vs Prx/Lab/Rad
-      if (r.processorName && hasText(r.clientName, 'senate') && hasText(r.serviceName, 'prx')) {
-        flags.push("Senate shouldn't have prx service");
-      } else if (r.approved === 0 && noApp && (r.clientId === '303' || r.clientId === '306') && (hasText(r.serviceName, 'Lab') || hasText(r.serviceName, 'Rad')) && hasText(r.providerMemo, 'وجود موافقة')) {
-        flags.push('No Approval Needed for Senate Member');
-      }
-
-      // DC: Consultation validation
-      if (
-        (r.clientId === '324' || (hasText(r.beneficiaryCategory, 'CAT C') && r.clientId === '430') || (hasText(r.beneficiaryCategory, '- pri') && (r.clientId === '158' || r.clientId === '127'))) &&
-        hasText(r.serviceName, 'EX') && noApp && r.approved !== 0
-      ) {
-        flags.push('Approval is needed for consult');
-      }
-
-      // DD: Consult Limit Validation
-      if (['Ex-HosCli', 'Ex-PvtCli', 'Opt-Srv\\VAT', 'Den-Ex', 'ANC-Ex'].includes(r.serviceName)) {
-        const claimed4 = num(r.claimedRaw.slice(0, 4));
-        if ((r.policyId === '890' || r.policyId === '1014') && hasText(r.beneficiaryCategory, 'Special') && r.approved > 251) {
-          flags.push(`NBE FAM/Exception EX. Limit (250) Exceeded (${claimed4 - 250} )`);
-        } else if ((r.policyId === '890' || r.policyId === '1014') && r.approved > 501) {
-          flags.push(`NBE/FAM Ex. Limit (500) Exceeded (${claimed4 - 500} )`);
-        } else if (r.clientId === '232' && r.approved > 201) {
-          flags.push(`NBE club Ex. Limit (200) Exceeded (${claimed4 - 200} )`);
-        } else if ((r.policyId === '893' || r.policyId === '1016') && r.approved > 401 && (sets.ssaFam.has(r.beneficiaryCategory) || sets.ssaRetiree.has(r.beneficiaryCategory))) {
-          flags.push(`NBE/SSA spouse/child Ex. Limit (400) Exceeded (${claimed4 - 400} )`);
+      if ((i + 1) % CHUNK_ROWS === 0) {
+        if (onProgress) {
+          const pct = 60 + Math.round(((i + 1) / totalRows) * 40);
+          onProgress(`Validating ${(i + 1).toLocaleString('en-US')} / ${totalRows.toLocaleString('en-US')} acts...`, pct);
         }
+        await new Promise(res => setTimeout(res, 0));
       }
+    }
 
-      // DE: Dental Con validation
-      if (
-        r.serviceName === 'Den-Ex' && r.approved !== 0 && noApp && (
-          (hasText(r.beneficiaryCategory, '- pri') && (r.clientId === '158' || r.clientId === '127')) ||
-          (r.beneficiaryCategory === 'CAT, E' && r.policyId === '922') ||
-          ['971', '880', '897', '902', '1079'].includes(r.policyId) ||
-          sets.dentalConClients.has(r.clientId)
-        )
-      ) {
-        flags.push('Den. Consultation Approval Needed');
-      }
-
-      // DF: Dental Services
-      const dfSkip = (r.clientId === '127' || (r.clientId === '158' && !hasText(r.beneficiaryCategory, 'Special')) || r.ndClaimId !== '') &&
-        (r.serviceName === 'Den-Rad' || r.serviceName === 'Den-Lab') && r.approved !== 0 && noApp;
-      if (!dfSkip && (hasText(r.serviceName, 'Den') || r.serviceName.toLowerCase() === 'crowns') && r.serviceName !== 'Den-Ex' && r.approved !== 0 && noApp) {
-        if (r.provType === 'Hospital') {
-          flags.push('Dental Services Not Covered as per OP');
-        } else if (r.clientId !== '265') {
-          flags.push('Dental Services Need Approval');
-        }
-      }
-
-      // DG: ANC validation
-      if (hasText(r.serviceName, 'ANC') && r.approved !== 0 && noApp && !r.ndClaimId) {
-        flags.push('ANC Approval Needed');
-      }
-
-      // DH: OPT/VAT Validation
-      if (r.serviceName === 'Opt-Srv\\VAT' && r.approved !== 0 && noApp && (
-        sets.optVatClients.has(r.clientId) ||
-        (r.beneficiaryCategory === 'CAT E' && r.policyId === '922') ||
-        r.policyId === '971'
-      )) {
-        flags.push('Approval is needed for Opt\\VAT');
-      }
-
-      // DI: CR & CI validation
-      if (
-        (sets.crCiClients.has(r.clientId) || (r.policyId === '960' && r.beneficiaryCategory === 'CAT B')) &&
-        ['Lab-cr', 'Lab-ci', 'Rad-cr', 'Rad-ci'].includes(r.serviceName) &&
-        noApp && r.approved !== 0 && !r.ndClaimId
-      ) {
-        flags.push('Cr/Ci Approval Needed');
-      } else if (r.provType.toLowerCase() !== 'hospital' && hasText(r.medicalOperation, 'coronary angio')) {
-        flags.push('CT Angio should be ci');
-      }
-
-      // DJ: Accounts Need approval for All Services
-      const isLabRadOpp = hasText(r.serviceName, 'LAB') || hasText(r.serviceName, 'RAD') || hasText(r.serviceName, 'OPP');
-      const isLabRad = hasText(r.serviceName, 'LAB') || hasText(r.serviceName, 'RAD');
-      if (
-        ((r.clientId === '261' && sets.ssaRetiree.has(r.beneficiaryCategory)) ||
-          (r.clientId === '369' && sets.basata.has(r.beneficiaryCategory)) ||
-          (r.clientId === '430' && r.beneficiaryCategory === 'CAT C')) &&
-        isLabRadOpp && noApp && r.approved !== 0 && !r.ndClaimId
-      ) {
-        flags.push(`${r.serviceName} Services Need Approval`);
-      } else if (r.clientId === '324' && isLabRad && noApp && r.approved !== 0 && !r.ndClaimId) {
-        flags.push(`${r.serviceName} Services Need Approval`);
-      } else if (
-        r.provType === 'Hospital' && isLabRad && noApp && r.approved !== 0 && !r.ndClaimId && (
-          ['891', '919', '899'].includes(r.policyId) ||
-          ((r.policyId === '1002' || r.policyId === '1027') && r.beneficiaryCategory === 'CAT B') ||
-          (r.clientId === '473' && (r.beneficiaryCategory === 'CAT D' || r.beneficiaryCategory === 'CAT C')) ||
-          (r.clientId === '430' && (r.beneficiaryCategory === 'CAT A' || r.beneficiaryCategory === 'CAT B')) ||
-          (r.clientId === '459' && r.beneficiaryCategory === 'CAT B') ||
-          (r.clientId === '391' && r.beneficiaryCategory === 'CAT B') ||
-          (r.clientId === '356' && !hasText(r.beneficiaryCategory, 'CAT A')) ||
-          (['260', '405', '422', '923'].includes(r.clientId) && !hasText(r.beneficiaryCategory, 'VIP')) ||
-          (r.clientId === '341' && !hasText(r.beneficiaryCategory, 'VIP') && !hasText(r.beneficiaryCategory, 'CAT A')) ||
-          sets.labRadExceptErClients.has(r.clientId)
-        )
-      ) {
-        flags.push('Lab/Rad Not covered EXCEPT ER');
-      }
-
-      // DK: Physiotherapy App. Check
-      if (hasText(r.serviceName, 'Phs') && r.approved !== 0 && noApp) {
-        flags.push('Physiotherapy Approval Needed');
-      } else if (hasText(r.serviceName, 'Phs-Srv') && r.clientId === '242' && r.approved > 200) {
-        flags.push('Session limit 200');
-      }
-
-      // DL: MATCH/MCIT/Degla LAB and Rad
-      if (r.provType === 'Hospital' && isLabRad && noApp && r.approved !== 0 && ['212', '242', '243'].includes(r.clientId)) {
-        flags.push('Not Covered');
-      }
-
-      // DM: Invalid Network Detection
-      if (hasText(r.providerMemo, 'Provider is not registered in your medical network')) {
-        if (r.clientId === '232' && r.providerId === '2820') {
-          flags.push('NBE Club is valid in MIH');
-        } else {
-          flags.push(`${r.clientName} member / Not Registered in ${r.providerName}`);
-        }
-      } else if ((r.providerId === '1683' || r.providerId === '3197') && r.policyId === '532' && r.beneficiaryCategory !== 'CAT A' && r.approved !== 0) {
-        flags.push('MPH not allowed for this provider');
-      }
-
-      // DN: AFAQ vs SGH/Andalusia
-      if (r.clientId === '341' && r.providerId === '104244' && r.approved !== 0 && noApp) {
-        flags.push('AFAQ not covered in SGH');
-      } else if (r.clientId === '341' && ['2908', '4107', '2670'].includes(r.providerId) && r.approved !== 0 && noApp) {
-        flags.push('AFAQ needs approval in Andalusia');
-      }
-
-      // DO: Debit Detection
-      if (r.debitValue !== 0) {
-        if (['127', '158', '261'].includes(r.clientId)) {
-          flags.push('NBE Debit Amount!');
-        } else if (!hasText(r.memberMemo, 'exceeding')) {
-          flags.push('Debit Amount Detected');
-        }
-      }
-
-      // DP: Check Flags
-      if (r.original !== 0 && r.claimed < r.original && r.approved !== 0) {
-        if (r.discountAmnt !== 0 && r.discountFlag === 'No') {
-          flags.push('Check Disc.Flag');
-        } else if (r.copayAmnt !== 0 && r.coFlag === 'No') {
-          flags.push('Check Co.Flag');
-        }
-      }
-
-      // DQ: Pharmaceutical & Excluded Cons.
-      if (hasText(r.actName, 'pharmaceutical')) {
-        flags.push('Check Pharmaceutical');
-      } else if (
-        r.approved === 0 &&
-        ['Ex-HosCli', 'Ex-PvtCli', 'Opt-Srv\\VAT'].includes(r.serviceName) &&
-        !sets.excludedOpIcd.has(r.icdCode) &&
-        r.providerMemo === 'The selected ICD is excluded'
-      ) {
-        flags.push('No Exclusion for Consultation');
-      }
-
-      // DR: Net vs Gross
-      if (r.totalGross - r.providerDueNd < 0) {
-        flags.push('Net Greater than Gross!!');
-      }
-
-      r.flags = flags;
-      r.summary = flags.join('  -  ');
+    if (onProgress) {
+      onProgress(`Finalizing ${totalRows.toLocaleString('en-US')} acts...`, 100);
     }
 
     return { rows, sets, error: null };
@@ -1606,6 +2109,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
   global.ValidationEngine = {
     parseCSV,
     validateBatch,
+    validateFilesAsync,
     parseEdiCsv,
     parseEdiRows,
   };
@@ -1618,7 +2122,19 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     fileName: '',
     rows: [],
     sets: null,
+    meta: {
+      batches: [],
+      providers: [],
+      processors: [],
+      services: [],
+      batchTypes: [],
+      issueEntries: [],
+    },
     activeTab: 'summary',
+    pagination: {
+      page: 1,
+      pageSize: 500,
+    },
     edi: {
       loaded: false,
       fileName: '',
@@ -1651,6 +2167,10 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     newBatchBtn: document.getElementById('new-batch-btn'),
     filePill: document.getElementById('file-pill'),
     fileNameLabel: document.getElementById('file-name-label'),
+    loadingBanner: document.getElementById('loading-banner'),
+    loadingLabel: document.getElementById('loading-label'),
+    loadingPct: document.getElementById('loading-pct'),
+    loadingFill: document.getElementById('loading-fill'),
     workspace: document.getElementById('workspace'),
     statusBar: document.getElementById('status-bar'),
     kpiGrid: document.getElementById('kpi-grid'),
@@ -1665,7 +2185,19 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     els.toast.textContent = msg;
     els.toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1800);
+    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2200);
+  }
+
+  function setProgress(label, pct) {
+    if (label === null) {
+      els.loadingBanner.classList.add('hidden');
+      return;
+    }
+    els.loadingBanner.classList.remove('hidden');
+    els.loadingLabel.textContent = label;
+    const p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+    els.loadingPct.textContent = `${p}%`;
+    els.loadingFill.style.width = `${p}%`;
   }
 
   function fmtNum(n, decimals = 2) {
@@ -1738,15 +2270,47 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     showToast(`Copied ${text}`);
   }
 
-  function loadBatchText(text, fileName) {
-    const res = window.ValidationEngine.validateBatch(text, window.LOOKUP_DATA);
+  function buildMeta(rows) {
+    const batches = new Set();
+    const providers = new Set();
+    const processors = new Set();
+    const services = new Set();
+    const batchTypes = new Set();
+    const issueCounts = new Map();
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r.batchId) batches.add(r.batchId);
+      if (r.providerName) providers.add(r.providerName);
+      if (r.processorName) processors.add(r.processorName);
+      if (r.serviceName) services.add(r.serviceName);
+      if (r.batchType) batchTypes.add(r.batchType);
+      const flags = r.flags;
+      for (let j = 0; j < flags.length; j++) {
+        const f = flags[j];
+        issueCounts.set(f, (issueCounts.get(f) || 0) + 1);
+      }
+    }
+
+    return {
+      batches: [...batches].sort(),
+      providers: [...providers].sort(),
+      processors: [...processors].sort(),
+      services: [...services].sort(),
+      batchTypes: [...batchTypes].sort(),
+      issueEntries: [...issueCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+    };
+  }
+
+  function applyValidatedResult(res, displayName) {
     if (res.error) {
       showToast(res.error);
       return;
     }
-    state.fileName = fileName;
+    state.fileName = displayName;
     state.rows = res.rows;
     state.sets = res.sets;
+    state.meta = buildMeta(res.rows);
     state.filters.batchId = 'ALL';
     state.filters.provider = 'ALL';
     state.filters.processor = 'ALL';
@@ -1754,22 +2318,43 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     state.filters.batchType = 'ALL';
     state.filters.search = '';
     state.filters.excludedIssues = new Set();
+    state.pagination.page = 1;
 
     els.dropzoneWrap.classList.add('hidden');
     els.workspace.classList.remove('hidden');
     els.filePill.classList.remove('hidden');
     els.newBatchBtn.classList.remove('hidden');
-    els.fileNameLabel.textContent = `${fileName} (${fmtInt(res.rows.length)} acts)`;
+    const batchCount = state.meta.batches.length;
+    const batchNote = batchCount > 1 ? ` · ${fmtInt(batchCount)} batches` : '';
+    els.fileNameLabel.textContent = `${displayName} (${fmtInt(res.rows.length)} acts${batchNote})`;
 
     renderAll();
-    showToast(`Validated ${fmtInt(res.rows.length)} acts from ${fileName}`);
+    showToast(`Validated ${fmtInt(res.rows.length)} acts across ${fmtInt(batchCount)} batch${batchCount === 1 ? '' : 'es'}`);
   }
 
-  function handleBatchFile(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => loadBatchText(decodeCsvBuffer(e.target.result), file.name);
-    reader.readAsArrayBuffer(file);
+  function loadBatchText(text, fileName) {
+    const res = window.ValidationEngine.validateBatch(text, window.LOOKUP_DATA);
+    applyValidatedResult(res, fileName);
+  }
+
+  async function handleBatchFiles(fileList) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
+    const displayName = files.length === 1 ? files[0].name : `${files.length} CSV files`;
+
+    try {
+      setProgress(`Starting ${displayName}...`, 2);
+      const res = await window.ValidationEngine.validateFilesAsync(
+        files,
+        window.LOOKUP_DATA,
+        (msg, pct) => setProgress(msg, pct)
+      );
+      setProgress(null);
+      applyValidatedResult(res, displayName);
+    } catch (err) {
+      setProgress(null);
+      showToast(`Failed to validate file(s): ${err.message || err}`);
+    }
   }
 
   function handleEdiFile(file) {
@@ -1810,6 +2395,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
         total: res.total,
         rowCount: res.rowCount,
       };
+      state.pagination.page = 1;
       renderAll();
       showToast(`Loaded EDI file: ${file.name} (${fmtInt(res.rowCount)} rows)`);
     };
@@ -1819,23 +2405,37 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
   function getFilteredRows() {
     const f = state.filters;
     const q = f.search.trim().toLowerCase();
-    return state.rows.filter(r => {
-      if (f.batchId !== 'ALL' && r.batchId !== f.batchId) return false;
-      if (f.provider !== 'ALL' && r.providerName !== f.provider) return false;
-      if (f.processor !== 'ALL' && r.processorName !== f.processor) return false;
-      if (f.service !== 'ALL' && r.serviceName !== f.service) return false;
-      if (f.batchType !== 'ALL' && r.batchType !== f.batchType) return false;
+    if (
+      !q &&
+      f.batchId === 'ALL' &&
+      f.provider === 'ALL' &&
+      f.processor === 'ALL' &&
+      f.service === 'ALL' &&
+      f.batchType === 'ALL'
+    ) {
+      return state.rows;
+    }
+    const out = [];
+    for (let i = 0; i < state.rows.length; i++) {
+      const r = state.rows[i];
+      if (f.batchId !== 'ALL' && r.batchId !== f.batchId) continue;
+      if (f.provider !== 'ALL' && r.providerName !== f.provider) continue;
+      if (f.processor !== 'ALL' && r.processorName !== f.processor) continue;
+      if (f.service !== 'ALL' && r.serviceName !== f.service) continue;
+      if (f.batchType !== 'ALL' && r.batchType !== f.batchType) continue;
       if (q) {
         const hay = `${r.claimCode} ${r.memberName} ${r.providerName} ${r.serviceName} ${r.actName} ${r.summary} ${r.providerMemo} ${r.processorName}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        if (!hay.includes(q)) continue;
       }
-      return true;
-    });
+      out.push(r);
+    }
+    return out;
   }
 
   function computeDoubleActs(rows) {
     const groups = new Map();
-    for (const r of rows) {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
       const key = `${r.claimCode}|||${r.actName}|||${r.processorName}`;
       let g = groups.get(key);
       if (!g) {
@@ -1863,11 +2463,13 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
 
   function computeDeductionReport(rows) {
     const groups = new Map();
-    for (const r of rows) {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
       const key = `${r.batchId}|||${r.providerName}`;
       let g = groups.get(key);
       if (!g) {
         g = {
+          key,
           batchId: r.batchId,
           providerName: r.providerName,
           totalGross: 0,
@@ -1879,26 +2481,32 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       }
       g.totalGross += r.totalGross;
       g.approvedValue += r.approved;
-      if (r.providerMemo.toLowerCase().includes('90 days')) {
+      if (r.providerMemo && r.providerMemo.toLowerCase().includes('90 days')) {
         g.cutoffDeduction += r.deductionPerAct;
       }
       g.acts++;
     }
-    return Array.from(groups.values()).map(g => {
+    const out = [];
+    for (const g of groups.values()) {
       const deductions = g.totalGross - g.approvedValue;
       const pct = g.totalGross ? (deductions / g.totalGross) * 100 : 0;
       const cutoffPct = g.totalGross ? (g.cutoffDeduction / g.totalGross) * 100 : 0;
-      const claimed = state.claimedAmounts[g.batchId] !== undefined ? Number(state.claimedAmounts[g.batchId]) : null;
+      const savedVal = state.claimedAmounts[g.key] !== undefined
+        ? state.claimedAmounts[g.key]
+        : state.claimedAmounts[g.batchId];
+      const claimed = savedVal !== undefined ? Number(savedVal) : null;
       const diff = claimed !== null ? g.totalGross - claimed : null;
       const isPendingReport = state.sets.pendingReportNames.has(g.providerName);
       const isSuspicious = state.sets.suspiciousProviders.has(g.providerName);
-      return { ...g, deductions, pct, cutoffPct, claimed, diff, isPendingReport, isSuspicious };
-    });
+      out.push({ ...g, deductions, pct, cutoffPct, claimed, diff, isPendingReport, isSuspicious });
+    }
+    return out;
   }
 
   function computeDifference(rows) {
     const groups = new Map();
-    for (const r of rows) {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
       if (!r.claimCode) continue;
       let g = groups.get(r.claimCode);
       if (!g) {
@@ -1911,11 +2519,14 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       }
       g.grossByProcessor += r.totalGross;
     }
-    const list = Array.from(groups.values()).map(g => {
-      const claimedByEdi = state.edi.loaded ? (state.edi.map[g.claimCode] || 0) : null;
+    const ediLoaded = state.edi.loaded;
+    const ediMap = state.edi.map;
+    const list = [];
+    for (const g of groups.values()) {
+      const claimedByEdi = ediLoaded ? (ediMap[g.claimCode] || 0) : null;
       const difference = claimedByEdi !== null ? +(g.grossByProcessor - claimedByEdi).toFixed(2) : null;
-      return { ...g, claimedByEdi, difference };
-    });
+      list.push({ ...g, claimedByEdi, difference });
+    }
     return list.sort((a, b) => {
       if (a.difference !== null && b.difference !== null) {
         const diff = Math.abs(b.difference) - Math.abs(a.difference);
@@ -1925,11 +2536,24 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     });
   }
 
-  function renderStatusAndKpis(filtered) {
-    const activeCount = filtered.filter(r => r.isActive).length;
+  function renderStatusAndKpis(filtered, computed) {
+    let activeCount = 0;
+    let totalGross = 0;
+    let totalApproved = 0;
+    let issueRows = 0;
+    const providers = new Set();
+
+    for (let i = 0; i < filtered.length; i++) {
+      const r = filtered[i];
+      if (r.isActive) activeCount++;
+      totalGross += r.totalGross;
+      totalApproved += r.approved;
+      if (r.flags.length > 0) issueRows++;
+      if (r.providerName) providers.add(r.providerName);
+    }
+
     const isGood = filtered.length > 0 && filtered[0].batchId && (filtered[0].gender === 'Male' || filtered[0].gender === 'Female');
-    const providers = [...new Set(filtered.map(r => r.providerName).filter(Boolean))];
-    const providerComments = providers
+    const providerComments = [...providers]
       .map(p => ({ p, c: state.sets.providerComments[p] }))
       .filter(x => x.c);
 
@@ -1938,7 +2562,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
         <span class="badge ${isGood ? 'badge-success' : 'badge-warning'}">
           ${isGood ? 'You Are Good To Validate' : 'Check Batch Headers'} — ${fmtInt(activeCount)} Acts
         </span>
-        <span class="badge badge-neutral">${fmtInt(new Set(filtered.map(r => r.claimCode)).size)} Unique Claims</span>
+        <span class="badge badge-neutral">${fmtInt(computed.diffList.length)} Unique Claims</span>
         ${providerComments.map(x => `<span class="provider-note" title="${esc(x.p)}">${esc(x.p)}: ${esc(x.c)}</span>`).join('')}
       </div>
       <div class="status-right">
@@ -1946,11 +2570,8 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       </div>
     `;
 
-    const totalGross = filtered.reduce((s, r) => s + r.totalGross, 0);
-    const totalApproved = filtered.reduce((s, r) => s + r.approved, 0);
     const totalDed = totalGross - totalApproved;
-    const issueRows = filtered.filter(r => r.flags.length > 0).length;
-    const doubleActCount = computeDoubleActs(filtered).filter(d => d.isDoubleAct).length;
+    const doubleActCount = computed.doubleActCount;
 
     els.kpiGrid.innerHTML = `
       <div class="kpi-card">
@@ -1994,14 +2615,25 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     return filtered;
   }
 
-  function renderTabs(filtered) {
+  function renderTabs(filtered, computed) {
     const excluded = state.filters.excludedIssues;
-    const issueCount = filtered.filter(r => r.flags.length > 0 && r.flags.some(f => !excluded.has(f))).length;
-    const dedReportCount = computeDeductionReport(filtered).length;
-    const dedNotesCount = filtered.filter(r => r.deductionPerAct !== 0).length;
-    const doubleActCount = computeDoubleActs(filtered).filter(d => d.isDoubleAct).length;
-    const diffList = computeDifference(filtered);
-    const diffCount = state.edi.loaded ? diffList.filter(d => Math.abs(d.difference) > 0.001).length : diffList.length;
+    let issueCount = 0;
+    let dedNotesCount = 0;
+    for (let i = 0; i < filtered.length; i++) {
+      const r = filtered[i];
+      if (r.flags.length > 0 && r.flags.some(f => !excluded.has(f))) issueCount++;
+      if (r.deductionPerAct !== 0) dedNotesCount++;
+    }
+    const dedReportCount = computed.dedReport.length;
+    const doubleActCount = computed.doubleActCount;
+    const diffList = computed.diffList;
+    let diffCount = diffList.length;
+    if (state.edi.loaded) {
+      diffCount = 0;
+      for (let i = 0; i < diffList.length; i++) {
+        if (Math.abs(diffList[i].difference) > 0.001) diffCount++;
+      }
+    }
 
     const tabDefs = [
       { id: 'summary', label: 'Summary', count: issueCount },
@@ -2020,12 +2652,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
   }
 
   function renderFilters() {
-    const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort();
-    const batches = uniq(state.rows.map(r => r.batchId));
-    const providers = uniq(state.rows.map(r => r.providerName));
-    const processors = uniq(state.rows.map(r => r.processorName));
-    const services = uniq(state.rows.map(r => r.serviceName));
-    const batchTypes = uniq(state.rows.map(r => r.batchType));
+    const { batches, providers, processors, services, batchTypes, issueEntries } = state.meta;
 
     const opt = (list, val, label) => `
       <select class="select" data-filter="${label}">
@@ -2034,23 +2661,13 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       </select>`;
 
     let issueDropdownHtml = '';
-    const issueCounts = new Map();
-    if (state.activeTab === 'summary') {
-      for (const r of state.rows) {
-        for (const f of r.flags) {
-          issueCounts.set(f, (issueCounts.get(f) || 0) + 1);
-        }
-      }
-    }
-    const issueEntries = [...issueCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-
     if (state.activeTab === 'summary' && issueEntries.length > 0) {
       const totalIssues = issueEntries.length;
       const selectedCount = issueEntries.filter(([f]) => !state.filters.excludedIssues.has(f)).length;
       const isFiltered = selectedCount < totalIssues;
       const btnText = isFiltered ? `Issues: ${selectedCount} / ${totalIssues}` : `Issues: All (${totalIssues})`;
       issueDropdownHtml = `
-        <div class="filter-group">
+        <div class="filter-group filter-slot-extra">
           <div class="issue-dropdown" id="issue-dropdown">
             <button type="button" class="issue-dropdown-btn ${isFiltered ? 'filtered' : ''}" id="issue-dropdown-btn">
               <span id="issue-dropdown-btn-label">${btnText}</span>
@@ -2082,31 +2699,52 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       `;
     }
 
+    let extraSlotHtml = issueDropdownHtml;
+    if (state.activeTab === 'deduction') {
+      extraSlotHtml = `<div class="filter-group filter-slot-extra"><label>Type</label>${opt(batchTypes, state.filters.batchType, 'batchType')}</div>`;
+    }
+
     let extraToggle = '';
     if (state.activeTab === 'summary') {
-      extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-issues" ${state.filters.issuesOnly ? 'checked' : ''}> Issues Only</label>`;
+      extraToggle = `<label class="checkbox-label filter-slot-toggle"><input type="checkbox" id="toggle-issues" ${state.filters.issuesOnly ? 'checked' : ''}> Issues Only</label>`;
     } else if (state.activeTab === 'notes') {
-      extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-deductions" ${state.filters.deductionsOnly ? 'checked' : ''}> With Deductions Only</label>`;
+      extraToggle = `<label class="checkbox-label filter-slot-toggle"><input type="checkbox" id="toggle-deductions" ${state.filters.deductionsOnly ? 'checked' : ''}> With Deductions Only</label>`;
     } else if (state.activeTab === 'double_act') {
-      extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-double" ${state.filters.doubleActsOnly ? 'checked' : ''}> Double Acts Only</label>`;
+      extraToggle = `<label class="checkbox-label filter-slot-toggle"><input type="checkbox" id="toggle-double" ${state.filters.doubleActsOnly ? 'checked' : ''}> Double Acts Only</label>`;
     } else if (state.activeTab === 'difference' && state.edi.loaded) {
-      extraToggle = `<label class="checkbox-label"><input type="checkbox" id="toggle-diff" ${state.filters.diffNonZeroOnly ? 'checked' : ''}> Non-Zero Differences Only</label>`;
+      extraToggle = `<label class="checkbox-label filter-slot-toggle"><input type="checkbox" id="toggle-diff" ${state.filters.diffNonZeroOnly ? 'checked' : ''}> Non-Zero Differences Only</label>`;
     }
 
     els.filterBar.innerHTML = `
-      <div class="filter-group"><label>Batch</label>${opt(batches, state.filters.batchId, 'batchId')}</div>
-      <div class="filter-group"><label>Provider</label>${opt(providers, state.filters.provider, 'provider')}</div>
-      <div class="filter-group"><label>Processor</label>${opt(processors, state.filters.processor, 'processor')}</div>
-      <div class="filter-group"><label>Service</label>${opt(services, state.filters.service, 'service')}</div>
-      ${state.activeTab === 'deduction' ? `<div class="filter-group"><label>Type</label>${opt(batchTypes, state.filters.batchType, 'batchType')}</div>` : ''}
-      ${issueDropdownHtml}
+      <div class="filter-group filter-slot-search">
+        <label>Search</label>
+        <input type="search" id="search-box" class="input search-input" placeholder="Claim code, member, memo... (/)" value="${esc(state.filters.search)}" />
+      </div>
+      <div class="filter-group filter-slot-batch"><label>Batch</label>${opt(batches, state.filters.batchId, 'batchId')}</div>
+      <div class="filter-group filter-slot-provider"><label>Provider</label>${opt(providers, state.filters.provider, 'provider')}</div>
+      <div class="filter-group filter-slot-processor"><label>Processor</label>${opt(processors, state.filters.processor, 'processor')}</div>
+      <div class="filter-group filter-slot-service"><label>Service</label>${opt(services, state.filters.service, 'service')}</div>
+      ${extraSlotHtml}
       ${extraToggle}
-      <button type="button" class="btn btn-sm" id="reset-filters-btn">Reset</button>
+      <button type="button" class="btn btn-sm filter-slot-reset" id="reset-filters-btn">Reset</button>
     `;
+
+    let searchTimer = null;
+    document.getElementById('search-box').addEventListener('input', (e) => {
+      state.filters.search = e.target.value;
+      state.pagination.page = 1;
+      clearTimeout(searchTimer);
+      if (state.rows.length > 5000) {
+        searchTimer = setTimeout(() => renderBodyOnly(), 120);
+      } else {
+        renderBodyOnly();
+      }
+    });
 
     els.filterBar.querySelectorAll('select[data-filter]').forEach(sel => {
       sel.addEventListener('change', (e) => {
         state.filters[sel.dataset.filter] = e.target.value;
+        state.pagination.page = 1;
         renderAll();
       });
     });
@@ -2136,6 +2774,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
           const flag = cb.dataset.issueFlag;
           if (e.target.checked) state.filters.excludedIssues.delete(flag);
           else state.filters.excludedIssues.add(flag);
+          state.pagination.page = 1;
           updateIssueButton();
           renderBodyOnly();
         });
@@ -2144,6 +2783,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       document.getElementById('issue-select-all').addEventListener('click', () => {
         state.filters.excludedIssues.clear();
         menu.querySelectorAll('input[data-issue-flag]').forEach(cb => { cb.checked = true; });
+        state.pagination.page = 1;
         updateIssueButton();
         renderBodyOnly();
       });
@@ -2151,6 +2791,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       document.getElementById('issue-clear-all').addEventListener('click', () => {
         issueEntries.forEach(([f]) => state.filters.excludedIssues.add(f));
         menu.querySelectorAll('input[data-issue-flag]').forEach(cb => { cb.checked = false; });
+        state.pagination.page = 1;
         updateIssueButton();
         renderBodyOnly();
       });
@@ -2158,7 +2799,11 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
 
     const bindToggle = (id, key) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('change', (e) => { state.filters[key] = e.target.checked; renderBodyOnly(); });
+      if (el) el.addEventListener('change', (e) => {
+        state.filters[key] = e.target.checked;
+        state.pagination.page = 1;
+        renderBodyOnly();
+      });
     };
     bindToggle('toggle-issues', 'issuesOnly');
     bindToggle('toggle-deductions', 'deductionsOnly');
@@ -2173,8 +2818,50 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       state.filters.batchType = 'ALL';
       state.filters.search = '';
       state.filters.excludedIssues = new Set();
+      state.pagination.page = 1;
       renderAll();
     });
+  }
+
+  function paginateList(list) {
+    const total = list.length;
+    const pageSize = state.pagination.pageSize;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(Math.max(1, state.pagination.page), totalPages);
+    state.pagination.page = page;
+    const startIdx = (page - 1) * pageSize;
+    const endIdx = Math.min(total, startIdx + pageSize);
+    return {
+      slice: list.slice(startIdx, endIdx),
+      page,
+      pageSize,
+      totalPages,
+      start: total ? startIdx + 1 : 0,
+      end: endIdx,
+      total,
+    };
+  }
+
+  function renderPaginationBar(pg) {
+    if (!pg.total) return '';
+    return `
+      <div class="pagination-bar">
+        <div>Showing <strong>${fmtInt(pg.start)}–${fmtInt(pg.end)}</strong> of <strong>${fmtInt(pg.total)}</strong> rows</div>
+        <div class="pagination-controls">
+          <label style="font-size:12px;">Rows/page</label>
+          <select class="select" id="page-size-select" style="height:28px;">
+            ${[100, 250, 500, 1000, 2500].map(sz => `<option value="${sz}" ${pg.pageSize === sz ? 'selected' : ''}>${fmtInt(sz)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-sm" data-page-nav="first" ${pg.page <= 1 ? 'disabled' : ''}>&laquo; First</button>
+          <button type="button" class="btn btn-sm" data-page-nav="prev" ${pg.page <= 1 ? 'disabled' : ''}>&lsaquo; Prev</button>
+          <span>Page</span>
+          <input type="number" min="1" max="${pg.totalPages}" value="${pg.page}" id="page-jump-input" class="input page-input" />
+          <span>of ${fmtInt(pg.totalPages)}</span>
+          <button type="button" class="btn btn-sm" data-page-nav="next" ${pg.page >= pg.totalPages ? 'disabled' : ''}>Next &rsaquo;</button>
+          <button type="button" class="btn btn-sm" data-page-nav="last" ${pg.page >= pg.totalPages ? 'disabled' : ''}>Last &raquo;</button>
+        </div>
+      </div>
+    `;
   }
 
   function renderSummaryTab(filtered) {
@@ -2183,6 +2870,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
       return `<div class="panel"><div class="empty-state">${state.filters.issuesOnly ? 'No validation issues match the current filter. Adjust the Issues filter or uncheck "Issues Only" to view all acts.' : 'No matching acts.'}</div></div>`;
     }
     const excluded = state.filters.excludedIssues;
+    const pg = paginateList(list);
     return `
       <div class="panel">
         <div class="panel-header">
@@ -2205,7 +2893,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               </tr>
             </thead>
             <tbody>
-              ${list.slice(0, 1000).map(r => `
+              ${pg.slice.map(r => `
                 <tr class="${r.flags.length ? 'row-alert' : ''}">
                   <td>${claimCodeButton(r.claimCode)}</td>
                   <td>${r.flags.length ? r.flags.map(f => `<span class="flag-chip ${excluded.has(f) ? 'warn' : ''}" style="${excluded.has(f) ? 'opacity:0.45;' : ''}">${esc(f)}</span>`).join('') : '<span class="flag-chip ok">OK</span>'}</td>
@@ -2221,15 +2909,17 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
             </tbody>
           </table>
         </div>
+        ${renderPaginationBar(pg)}
       </div>
     `;
   }
 
-  function renderDeductionTab(filtered) {
-    const report = computeDeductionReport(filtered);
+  function renderDeductionTab(computed) {
+    const report = computed.dedReport;
     if (!report.length) {
       return `<div class="panel"><div class="empty-state">No batches match the current filters.</div></div>`;
     }
+    const pg = paginateList(report);
     return `
       <div class="panel">
         <div class="panel-header">
@@ -2254,19 +2944,19 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               </tr>
             </thead>
             <tbody>
-              ${report.map(g => `
+              ${pg.slice.map((g, idx) => `
                 <tr>
                   <td><strong>${esc(g.batchId)}</strong></td>
-                  <td>${esc(g.providerName)}</td>
+                  <td dir="auto">${esc(g.providerName)}</td>
                   <td class="num">${fmtNum(g.totalGross)}</td>
                   <td class="num">${fmtNum(g.approvedValue)}</td>
                   <td class="num">${fmtNum(g.deductions)}</td>
                   <td class="num">${fmtNum(g.pct, 2)}%</td>
                   <td class="num">${fmtNum(g.cutoffPct, 2)}%</td>
                   <td class="num">
-                    <input type="number" step="0.01" class="editable-num claimed-input" data-batch="${esc(g.batchId)}" value="${g.claimed !== null ? g.claimed : ''}" placeholder="0.00" />
+                    <input type="number" step="0.01" class="editable-num claimed-input" data-key="${esc(g.key)}" data-gross="${g.totalGross}" data-idx="${idx}" value="${g.claimed !== null ? g.claimed : ''}" placeholder="0.00" />
                   </td>
-                  <td class="num" id="diff-cell-${esc(g.batchId)}">${g.diff !== null ? fmtNum(g.diff) : '—'}</td>
+                  <td class="num" id="diff-cell-${idx}">${g.diff !== null ? fmtNum(g.diff) : '—'}</td>
                   <td>${g.isPendingReport ? '<span class="badge badge-warning">Pending Report</span>' : '—'}</td>
                   <td>${g.isSuspicious ? '<span class="badge badge-danger">Set as Pending & Inform SIU!</span>' : '—'}</td>
                 </tr>
@@ -2274,6 +2964,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
             </tbody>
           </table>
         </div>
+        ${renderPaginationBar(pg)}
       </div>
     `;
   }
@@ -2283,6 +2974,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     if (!list.length) {
       return `<div class="panel"><div class="empty-state">No deduction notes found for the current filter.</div></div>`;
     }
+    const pg = paginateList(list);
     return `
       <div class="panel">
         <div class="panel-header">
@@ -2304,14 +2996,14 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               </tr>
             </thead>
             <tbody>
-              ${list.slice(0, 1000).map(r => `
+              ${pg.slice.map(r => `
                 <tr>
                   <td class="num"><strong>${fmtNum(r.deductionPerAct)}</strong></td>
                   <td>${claimCodeButton(r.claimCode)}</td>
-                  <td class="memo-text">${esc(r.providerMemo)}</td>
-                  <td class="memo-text">${esc(r.memberMemo)}</td>
-                  <td>${esc(r.serviceName)}</td>
-                  <td class="memo-text">${esc(r.actName)}</td>
+                  <td class="memo-text" dir="auto">${esc(r.providerMemo)}</td>
+                  <td class="memo-text" dir="auto">${esc(r.memberMemo)}</td>
+                  <td dir="auto">${esc(r.serviceName)}</td>
+                  <td class="memo-text" dir="auto">${esc(r.actName)}</td>
                   <td class="num">${fmtNum(r.totalGross)}</td>
                   <td class="num">${fmtNum(r.approved)}</td>
                 </tr>
@@ -2319,14 +3011,16 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
             </tbody>
           </table>
         </div>
+        ${renderPaginationBar(pg)}
       </div>
     `;
   }
 
-  function renderDoubleActTab(filtered) {
-    const all = computeDoubleActs(filtered);
+  function renderDoubleActTab(computed) {
+    const all = computed.doubleActs;
     const list = state.filters.doubleActsOnly ? all.filter(d => d.isDoubleAct) : all;
-    const totalDouble = all.filter(d => d.isDoubleAct).length;
+    const totalDouble = computed.doubleActCount;
+    const pg = paginateList(list);
 
     return `
       <div class="panel">
@@ -2349,11 +3043,11 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               </tr>
             </thead>
             <tbody>
-              ${list.slice(0, 1000).map(d => `
+              ${pg.slice.map(d => `
                 <tr class="${d.isDoubleAct ? 'row-alert' : ''}">
                   <td>${claimCodeButton(d.claimCode)}</td>
-                  <td class="memo-text">${esc(d.actName)}</td>
-                  <td>${esc(d.processorName)}</td>
+                  <td class="memo-text" dir="auto">${esc(d.actName)}</td>
+                  <td dir="auto">${esc(d.processorName)}</td>
                   <td class="num">${fmtInt(d.count)}</td>
                   <td class="num">${fmtNum(d.maxApproved)}</td>
                   <td class="num">${fmtNum(d.minApproved)}</td>
@@ -2362,20 +3056,23 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               `).join('')}
             </tbody>
           </table>
-        </div>`}
+        </div>
+        ${renderPaginationBar(pg)}`}
       </div>
     `;
   }
 
-  function renderDifferenceTab(filtered) {
-    const all = computeDifference(filtered);
+  function renderDifferenceTab(computed) {
+    const all = computed.diffList;
     const list = (state.edi.loaded && state.filters.diffNonZeroOnly)
       ? all.filter(d => Math.abs(d.difference) > 0.001)
       : all;
 
-    const totalGross = all.reduce((s, d) => s + d.grossByProcessor, 0);
+    let totalGross = 0;
+    for (let i = 0; i < all.length; i++) totalGross += all[i].grossByProcessor;
     const totalEdi = state.edi.loaded ? state.edi.total : 0;
     const totalDiff = state.edi.loaded ? totalGross - totalEdi : 0;
+    const pg = paginateList(list);
 
     return `
       <div class="panel">
@@ -2408,7 +3105,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               </tr>
             </thead>
             <tbody>
-              ${list.slice(0, 1500).map(d => {
+              ${pg.slice.map(d => {
                 const hasDiff = d.difference !== null && Math.abs(d.difference) > 0.001;
                 return `
                   <tr class="${hasDiff ? 'row-alert' : ''}">
@@ -2422,38 +3119,90 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
               }).join('')}
             </tbody>
           </table>
-        </div>`}
+        </div>
+        ${renderPaginationBar(pg)}`}
       </div>
     `;
   }
 
+  function computeShared(filtered) {
+    const dedReport = computeDeductionReport(filtered);
+    const doubleActs = computeDoubleActs(filtered);
+    let doubleActCount = 0;
+    for (let i = 0; i < doubleActs.length; i++) {
+      if (doubleActs[i].isDoubleAct) doubleActCount++;
+    }
+    const diffList = computeDifference(filtered);
+    return { dedReport, doubleActs, doubleActCount, diffList };
+  }
+
   function renderBodyOnly() {
     const filtered = getFilteredRows();
-    renderStatusAndKpis(filtered);
-    renderTabs(filtered);
+    const computed = computeShared(filtered);
+    renderStatusAndKpis(filtered, computed);
+    renderTabs(filtered, computed);
 
     let html = '';
     if (state.activeTab === 'summary') html = renderSummaryTab(filtered);
-    else if (state.activeTab === 'deduction') html = renderDeductionTab(filtered);
+    else if (state.activeTab === 'deduction') html = renderDeductionTab(computed);
     else if (state.activeTab === 'notes') html = renderNotesTab(filtered);
-    else if (state.activeTab === 'double_act') html = renderDoubleActTab(filtered);
-    else if (state.activeTab === 'difference') html = renderDifferenceTab(filtered);
+    else if (state.activeTab === 'double_act') html = renderDoubleActTab(computed);
+    else if (state.activeTab === 'difference') html = renderDifferenceTab(computed);
 
     els.tabContent.innerHTML = html;
 
-    // Bind Claimed Amount inputs in Deduction tab
+    // Bind pagination controls
+    const pageSizeSel = document.getElementById('page-size-select');
+    if (pageSizeSel) {
+      pageSizeSel.addEventListener('change', (e) => {
+        state.pagination.pageSize = parseInt(e.target.value, 10) || 500;
+        state.pagination.page = 1;
+        renderBodyOnly();
+      });
+    }
+    const pageJump = document.getElementById('page-jump-input');
+    if (pageJump) {
+      const goToPage = () => {
+        const max = parseInt(pageJump.max, 10) || 1;
+        const val = Math.min(max, Math.max(1, parseInt(pageJump.value, 10) || 1));
+        if (val !== state.pagination.page) {
+          state.pagination.page = val;
+          renderBodyOnly();
+        }
+      };
+      pageJump.addEventListener('change', goToPage);
+      pageJump.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') goToPage();
+      });
+    }
+    els.tabContent.querySelectorAll('[data-page-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nav = btn.dataset.pageNav;
+        const max = pageJump ? (parseInt(pageJump.max, 10) || 1) : 1;
+        if (nav === 'first') state.pagination.page = 1;
+        else if (nav === 'prev') state.pagination.page = Math.max(1, state.pagination.page - 1);
+        else if (nav === 'next') state.pagination.page = Math.min(max, state.pagination.page + 1);
+        else if (nav === 'last') state.pagination.page = max;
+        renderBodyOnly();
+        const ts = els.tabContent.querySelector('.table-scroll');
+        if (ts) ts.scrollTop = 0;
+      });
+    });
+
+    // Bind Claimed Amount inputs in Deduction tab (O(1) update)
     els.tabContent.querySelectorAll('.claimed-input').forEach(inp => {
-      inp.addEventListener('input', (e) => {
-        const batchId = inp.dataset.batch;
+      inp.addEventListener('input', () => {
+        const key = inp.dataset.key;
+        const gross = parseFloat(inp.dataset.gross) || 0;
+        const idx = inp.dataset.idx;
         const val = inp.value;
-        if (val === '') delete state.claimedAmounts[batchId];
-        else state.claimedAmounts[batchId] = parseFloat(val);
+        if (val === '') delete state.claimedAmounts[key];
+        else state.claimedAmounts[key] = parseFloat(val);
         localStorage.setItem('batch_claimed_amounts', JSON.stringify(state.claimedAmounts));
 
-        const report = computeDeductionReport(filtered).find(x => x.batchId === batchId);
-        const cell = document.getElementById(`diff-cell-${batchId}`);
-        if (cell && report) {
-          cell.textContent = report.diff !== null ? fmtNum(report.diff) : '—';
+        const cell = document.getElementById(`diff-cell-${idx}`);
+        if (cell) {
+          cell.textContent = val === '' ? '—' : fmtNum(gross - (parseFloat(val) || 0));
         }
       });
     });
@@ -2479,34 +3228,44 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
 
   function exportCurrentTab(filtered) {
     let headers = [];
-    let data = [];
+    let rowBuilder = null;
+    let list = [];
     if (state.activeTab === 'summary') {
-      const list = getSummaryRows(filtered);
+      list = getSummaryRows(filtered);
       headers = ['Claimcode', 'Validation Summary', 'Service', 'Act Name', 'Processor', 'Provider Memo', 'Client Name', 'Total Gross', 'Approved'];
-      data = list.map(r => [r.claimCode, r.summary, r.serviceName, r.actName, r.processorName, r.providerMemo, r.clientName, r.totalGross, r.approved]);
+      rowBuilder = (r) => [r.claimCode, r.summary, r.serviceName, r.actName, r.processorName, r.providerMemo, r.clientName, r.totalGross, r.approved];
     } else if (state.activeTab === 'deduction') {
-      const list = computeDeductionReport(filtered);
+      list = computeDeductionReport(filtered);
       headers = ['Batchid', 'Provider Name', 'Total Gross', 'Approved Value', 'Deductions', 'Percentage', 'Cut-off %', 'Claimed Amount', 'Difference', 'Pending Report', 'Suspicious'];
-      data = list.map(g => [g.batchId, g.providerName, g.totalGross, g.approvedValue, g.deductions, g.pct.toFixed(2) + '%', g.cutoffPct.toFixed(2) + '%', g.claimed ?? '', g.diff ?? '', g.isPendingReport ? 'Pending Report' : '', g.isSuspicious ? 'Set as Pending & Inform SIU!' : '']);
+      rowBuilder = (g) => [g.batchId, g.providerName, g.totalGross, g.approvedValue, g.deductions, g.pct.toFixed(2) + '%', g.cutoffPct.toFixed(2) + '%', g.claimed ?? '', g.diff ?? '', g.isPendingReport ? 'Pending Report' : '', g.isSuspicious ? 'Set as Pending & Inform SIU!' : ''];
     } else if (state.activeTab === 'notes') {
-      const list = state.filters.deductionsOnly ? filtered.filter(r => r.deductionPerAct !== 0) : filtered;
+      list = state.filters.deductionsOnly ? filtered.filter(r => r.deductionPerAct !== 0) : filtered;
       headers = ['Deduction per Act', 'Claimcode', 'Provider Memo', 'Member Memo', 'Service', 'Service Act Name', 'Total Gross', 'Approved'];
-      data = list.map(r => [r.deductionPerAct, r.claimCode, r.providerMemo, r.memberMemo, r.serviceName, r.actName, r.totalGross, r.approved]);
+      rowBuilder = (r) => [r.deductionPerAct, r.claimCode, r.providerMemo, r.memberMemo, r.serviceName, r.actName, r.totalGross, r.approved];
     } else if (state.activeTab === 'double_act') {
       const all = computeDoubleActs(filtered);
-      const list = state.filters.doubleActsOnly ? all.filter(d => d.isDoubleAct) : all;
+      list = state.filters.doubleActsOnly ? all.filter(d => d.isDoubleAct) : all;
       headers = ['Claimcode', 'Service Act Name', 'Processor', 'Count', 'Max Approved', 'Min Approved', 'Status'];
-      data = list.map(d => [d.claimCode, d.actName, d.processorName, d.count, d.maxApproved, d.minApproved, d.isDoubleAct ? 'Double Act' : 'OK']);
+      rowBuilder = (d) => [d.claimCode, d.actName, d.processorName, d.count, d.maxApproved, d.minApproved, d.isDoubleAct ? 'Double Act' : 'OK'];
     } else if (state.activeTab === 'difference') {
       const all = computeDifference(filtered);
-      const list = (state.edi.loaded && state.filters.diffNonZeroOnly) ? all.filter(d => Math.abs(d.difference) > 0.001) : all;
+      list = (state.edi.loaded && state.filters.diffNonZeroOnly) ? all.filter(d => Math.abs(d.difference) > 0.001) : all;
       headers = ['No.', 'Claimcode', 'Gross by Processor', 'Claimed by EDI', 'Difference'];
-      data = list.map(d => [d.no, d.claimCode, d.grossByProcessor, d.claimedByEdi ?? '', d.difference ?? '']);
+      rowBuilder = (d) => [d.no, d.claimCode, d.grossByProcessor, d.claimedByEdi ?? '', d.difference ?? ''];
     }
 
     const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = '\uFEFF' + [headers, ...data].map(row => row.map(csvEscape).join(',')).join('\r\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const parts = ['\uFEFF' + headers.map(csvEscape).join(',') + '\r\n'];
+    const CHUNK = 2000;
+    for (let i = 0; i < list.length; i += CHUNK) {
+      const end = Math.min(i + CHUNK, list.length);
+      const lines = [];
+      for (let j = i; j < end; j++) {
+        lines.push(rowBuilder(list[j]).map(csvEscape).join(','));
+      }
+      parts.push(lines.join('\r\n') + '\r\n');
+    }
+    const blob = new Blob(parts, { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -2524,7 +3283,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
   els.newBatchBtn.addEventListener('click', () => els.fileInput.click());
 
   els.fileInput.addEventListener('change', (e) => {
-    if (e.target.files[0]) handleBatchFile(e.target.files[0]);
+    if (e.target.files.length) handleBatchFiles(e.target.files);
     e.target.value = '';
   });
 
@@ -2546,7 +3305,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     });
   });
   els.dropzone.addEventListener('drop', (e) => {
-    if (e.dataTransfer.files[0]) handleBatchFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files.length) handleBatchFiles(e.dataTransfer.files);
   });
 
   // Global drag-and-drop when workspace is open
@@ -2554,7 +3313,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
   document.body.addEventListener('drop', (e) => {
     if (e.target.closest('#edi-drop-banner')) return;
     e.preventDefault();
-    if (e.dataTransfer.files[0]) handleBatchFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files.length) handleBatchFiles(e.dataTransfer.files);
   });
 
   els.loadSampleBtn.addEventListener('click', async () => {
@@ -2576,6 +3335,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     const btn = e.target.closest('.tab-btn');
     if (!btn) return;
     state.activeTab = btn.dataset.tab;
+    state.pagination.page = 1;
     renderAll();
   });
 
@@ -2601,6 +3361,7 @@ window.EMBEDDED_SAMPLE_CSV = "Batch Type Name,Batch Id,Parent Batch Id,Pending R
     } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
       const tabIds = ['summary', 'deduction', 'notes', 'double_act', 'difference'];
       state.activeTab = tabIds[parseInt(e.key, 10) - 1];
+      state.pagination.page = 1;
       renderAll();
     }
   });
